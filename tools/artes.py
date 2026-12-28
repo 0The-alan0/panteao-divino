@@ -21,7 +21,13 @@ G={'anubis':((40,36,52),(226,176,48),(150,70,220),'ears','Anúbis'),
 'loki':((34,110,58),(218,180,60),(110,255,140),'horns','Loki'),
 'hades':((34,30,44),(100,80,140),(80,235,200),'crown','Hades'),
 'ares':((140,30,30),(120,122,134),(255,60,40),'crest','Ares'),
-'eternity':((24,16,58),(120,110,220),(255,255,255),'halo','Eternidade')}
+'eternity':((24,16,58),(120,110,220),(255,255,255),'halo','Eternidade'),
+'skadi':((96,128,160),(232,240,248),(130,220,255),'hood','Skadi'),
+'quione':((180,224,244),(250,252,255),(90,170,255),'crown','Quione'),
+'boreas':((70,90,130),(170,210,235),(200,240,255),'wings','Bóreas'),
+'atena':((214,208,196),(200,160,60),(70,190,200),'crest','Atena'),
+'hermes':((230,226,214),(196,140,70),(255,200,60),'wings','Hermes'),
+'hefesto':((78,62,54),(224,120,40),(255,170,40),'crown','Hefesto')}
 def cube(im,u,v,w,h,d,paint):
     faces={'top':(u+d,v,w,d),'bot':(u+d+w,v,w,d),'right':(u,v+d,d,h),'front':(u+d,v+d,w,h),'left':(u+d+w,v+d,d,h),'back':(u+d+w+d,v+d,w,h)}
     for f,(x,y,fw,fh) in faces.items():
@@ -118,7 +124,8 @@ for g,(base,trim,gem,helm,nome) in G.items():
 kinds=['spear','axe','sword','hammer','staff']
 capn={'anubis':('Cajado do Embalsamador','staff'),'seth':('Machado das Dunas','axe'),'khonshu':('Lâminas do Crescente','sword'),'artemis':('Lança da Caçadora','spear'),
 'ra':('Martelo Solar','hammer'),'apolo':('Cajado da Aurora','staff'),'poseidon':('Lança de Coral','spear'),'sobek':('Machado de Presas','axe'),'zeus':('Cajado do Olimpo','staff'),
-'thor':('Machado da Tempestade','axe'),'odin':('Espada dos Einherjar','sword'),'loki':('Cetro da Ilusão','staff'),'hades':('Lança das Almas','spear'),'ares':('Martelo de Guerra','hammer'),'eternity':('Lâmina das Estrelas','sword')}
+'thor':('Machado da Tempestade','axe'),'odin':('Espada dos Einherjar','sword'),'loki':('Cetro da Ilusão','staff'),'hades':('Lança das Almas','spear'),'ares':('Martelo de Guerra','hammer'),'eternity':('Lâmina das Estrelas','sword'),'skadi':('Machado da Geleira','axe'),'quione':('Cajado da Nevasca','staff'),'boreas':('Lança do Vento Norte','spear'),
+'atena':('Espada da Estratégia','sword'),'hermes':('Cajado do Mensageiro','staff'),'hefesto':('Machado da Forja','axe')}
 def weapon(base,trim,gem,kind):
     im=Image.new('RGBA',(32,32)); d=ImageDraw.Draw(im); o=sh(base,.3)
     def line(a,b,c,w): d.line([a,b],fill=o,width=w+2); d.line([a,b],fill=c,width=w)
@@ -141,6 +148,12 @@ save(weapon((90,80,200),(240,240,255),(255,255,255),'staff'),'textures/item/eter
 js('models/item/eternity_weapon.json',{"parent":"minecraft:item/handheld","textures":{"layer0":"pantheon:item/eternity_weapon"}})
 lang['item.pantheon.eternity_weapon']='Cetro da Eternidade'
 lang['entity.pantheon.eternity']='Eternidade'
+for g,(n,k) in {'skadi':('Lança de Gelo de Skadi','spear'),'quione':('Cetro da Neve','staff'),'boreas':('Lâmina do Vento Gélido','sword'),
+ 'atena':('Lança de Atena','spear'),'hermes':('Caduceu','staff'),'hefesto':('Martelo da Forja','hammer')}.items():
+    base,trim,gem=G[g][:3]
+    save(weapon(base if g!='atena' else (210,200,170),trim,gem,k),f'textures/item/{g}_weapon.png')
+    js(f'models/item/{g}_weapon.json',{"parent":"minecraft:item/handheld","textures":{"layer0":f"pantheon:item/{g}_weapon"}})
+    lang[f'item.pantheon.{g}_weapon']=n
 js('lang/pt_br.json',lang)
 en=json.load(open(R+'lang/en_us.json')); [en.setdefault(k,v) for k,v in lang.items()]; js('lang/en_us.json',en)
 # modelos 3D (atlas 4x4 de cores)

@@ -40,7 +40,7 @@ public class GodSelectionScreen extends Screen {
             }
 
             this.init();
-         }).bounds(cx - 190, startY + i * 24, 118, 20).build());
+         }).bounds(cx - 190, startY + i * 21, 118, 19).build());
       }
 
       List<GodType> gods = GodType.byDomain(this.selectedDomain);

@@ -111,6 +111,12 @@ public enum GodDomain {
       Items.NETHERITE_SWORD,
       Items.NETHER_BRICK
    ),
+   WINTER(
+      "winter", "Inverno", -5574657, -14797232,
+      Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.LIGHT_BLUE_CONCRETE, Blocks.SOUL_LANTERN,
+      Blocks.QUARTZ_STAIRS, Blocks.QUARTZ_SLAB, Blocks.LIGHT_BLUE_CARPET, Blocks.STRIPPED_SPRUCE_LOG,
+      Items.IRON_SWORD, Items.SNOWBALL
+   ),
    ASGARD(
       "asgard", "Asgard", -10496, -14145496,
       Blocks.STRIPPED_SPRUCE_WOOD, Blocks.DARK_OAK_PLANKS, Blocks.GOLD_BLOCK, Blocks.EMERALD_BLOCK, Blocks.SOUL_LANTERN, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.GREEN_CARPET, Blocks.STRIPPED_DARK_OAK_LOG,
@@ -186,6 +192,7 @@ public enum GodDomain {
          case UNDERWORLD -> ParticleTypes.SOUL_FIRE_FLAME;
          case ASGARD -> ParticleTypes.HAPPY_VILLAGER;
          case COSMIC -> ParticleTypes.END_ROD;
+         case WINTER -> ParticleTypes.SNOWFLAKE;
       };
    }
 

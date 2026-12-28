@@ -50,6 +50,7 @@ public class CommandMenuScreen extends Screen {
          case SUN -> "☀ Invocar Sol Dourado";
          case DESERT -> "✦ Santuário do Deserto";
          case ASGARD -> "⚔ Ir a Asgard";
+         case WINTER -> "❄ Ir ao Reino do Inverno";
          case COSMIC -> "✦ Santuário Cósmico";
       };
       this.addRenderableWidget(Button.builder(Component.literal(realmLabel), b -> this.sendAction("go_realm")).bounds(colL, y, w, h).build());

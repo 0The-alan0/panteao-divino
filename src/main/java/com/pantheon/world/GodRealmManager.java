@@ -79,6 +79,7 @@ public class GodRealmManager {
             );
             break;
          }
+         case WINTER:
          case ASGARD:
          case COSMIC: {
             ServerLevel world = player.server.getLevel(Level.OVERWORLD);

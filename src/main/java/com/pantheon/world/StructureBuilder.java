@@ -258,7 +258,7 @@ public class StructureBuilder {
       BlockState air = Blocks.AIR.defaultBlockState();
       BlockState glass = (d == GodDomain.UNDERWORLD ? Blocks.RED_STAINED_GLASS : d == GodDomain.OCEAN ? Blocks.CYAN_STAINED_GLASS
          : d == GodDomain.ASGARD ? Blocks.LIME_STAINED_GLASS : d == GodDomain.COSMIC ? Blocks.PURPLE_STAINED_GLASS
-         : d == GodDomain.MOON || d == GodDomain.SKY ? Blocks.LIGHT_BLUE_STAINED_GLASS : Blocks.ORANGE_STAINED_GLASS).defaultBlockState();
+         : d == GodDomain.MOON || d == GodDomain.SKY || d == GodDomain.WINTER ? Blocks.LIGHT_BLUE_STAINED_GLASS : Blocks.ORANGE_STAINED_GLASS).defaultBlockState();
       int R = 11;
 
       for (int x = -R; x <= R; x++) {
@@ -382,7 +382,7 @@ public class StructureBuilder {
          }
          put(list, c, 0, 12, -3, trim);
       }
-      if (d == GodDomain.SKY || d == GodDomain.UNDERWORLD) {
+      if (d == GodDomain.SKY || d == GodDomain.UNDERWORLD || d == GodDomain.WINTER) {
          int[][] spikes = {{0, -3, 8}, {-5, -8, 5}, {5, -8, 5}, {-5, 2, 5}, {5, 2, 5}};
          for (int[] s : spikes) {
             for (int y = 0; y < s[2]; y++) {

@@ -144,6 +144,30 @@ public enum GodType {
       "Força III, Resistência II e Velocidade II",
       55
    ),
+   SKADI(
+      "skadi", "Skadi", GodDomain.WINTER, "Deusa do Inverno e da Caça",
+      "Avalanche (dano e congelamento em área)", "Caçadora da Neve", "Força II, Velocidade e Resistência", 40
+   ),
+   QUIONE(
+      "quione", "Quione", GodDomain.WINTER, "Deusa da Neve",
+      "Nevasca (congela e cega os inimigos)", "Guarda de Gelo", "Força e Regeneração", 40
+   ),
+   BOREAS(
+      "boreas", "Bóreas", GodDomain.WINTER, "Deus do Vento Norte",
+      "Vento Gélido (lança inimigos longe)", "Sopro do Norte", "Velocidade II, Força e Voo", 40
+   ),
+   ATENA(
+      "atena", "Atena", GodDomain.SKY, "Deusa da Sabedoria e da Guerra",
+      "Égide (escudo e golpe em área)", "Hoplita de Atena", "Força II e Resistência", 45
+   ),
+   HERMES(
+      "hermes", "Hermes", GodDomain.SKY, "Mensageiro dos Deuses",
+      "Passo Veloz (avanço relâmpago)", "Corredor de Hermes", "Velocidade III, Pulo e Voo", 20
+   ),
+   HEFESTO(
+      "hefesto", "Hefesto", GodDomain.UNDERWORLD, "Deus da Forja",
+      "Erupção (fogo ao redor)", "Ferreiro Autômato", "Força II e Imunidade ao Fogo", 45
+   ),
    ETERNITY(
       "eternity", "Eternidade", GodDomain.COSMIC, "O Ser que contém o Universo",
       "Big Bang (atinge tudo ao redor e cura você)", "Fragmento Estelar", "Voo, força e proteção cósmicas", 100

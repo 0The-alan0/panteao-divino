@@ -43,6 +43,12 @@ public class ModItems {
    public static final Item LOKI_WEAPON = registerGodWeapon(GodType.LOKI, "loki_weapon", 9, -1.7F, "Veneno + Cegueira + Invisibilidade!");
    public static final Item HADES_WEAPON = registerGodWeapon(GodType.HADES, "hades_weapon", 11, -2.2F, "Wither II, fogo e dreno de vida");
    public static final Item ARES_WEAPON = registerGodWeapon(GodType.ARES, "ares_weapon", 12, -2.2F, "Concede Força III ao atacar");
+   public static final Item SKADI_WEAPON = registerGodWeapon(GodType.SKADI, "skadi_weapon", 11, -2.2F, "Congela o alvo");
+   public static final Item QUIONE_WEAPON = registerGodWeapon(GodType.QUIONE, "quione_weapon", 9, -2.2F, "Congela e deixa lento");
+   public static final Item BOREAS_WEAPON = registerGodWeapon(GodType.BOREAS, "boreas_weapon", 10, -2.2F, "Empurra com vento gelado");
+   public static final Item ATENA_WEAPON = registerGodWeapon(GodType.ATENA, "atena_weapon", 11, -2.2F, "Dá Resistência ao atacar");
+   public static final Item HERMES_WEAPON = registerGodWeapon(GodType.HERMES, "hermes_weapon", 9, -2.2F, "Muito rápido");
+   public static final Item HEFESTO_WEAPON = registerGodWeapon(GodType.HEFESTO, "hefesto_weapon", 12, -2.2F, "Golpe em chamas");
    public static final Item ETERNITY_WEAPON = registerGodWeapon(GodType.ETERNITY, "eternity_weapon", 16, -2.0F, "O poder de todo o universo");
    private static final Map<GodType, Item> WEAPONS = new EnumMap<>(GodType.class);
    private static final Map<GodType, Item[]> ARMOR_SETS = new EnumMap<>(GodType.class);
@@ -165,6 +171,12 @@ public class ModItems {
       WEAPONS.put(GodType.LOKI, LOKI_WEAPON);
       WEAPONS.put(GodType.HADES, HADES_WEAPON);
       WEAPONS.put(GodType.ARES, ARES_WEAPON);
+      WEAPONS.put(GodType.SKADI, SKADI_WEAPON);
+      WEAPONS.put(GodType.QUIONE, QUIONE_WEAPON);
+      WEAPONS.put(GodType.BOREAS, BOREAS_WEAPON);
+      WEAPONS.put(GodType.ATENA, ATENA_WEAPON);
+      WEAPONS.put(GodType.HERMES, HERMES_WEAPON);
+      WEAPONS.put(GodType.HEFESTO, HEFESTO_WEAPON);
       WEAPONS.put(GodType.ETERNITY, ETERNITY_WEAPON);
    }
 }

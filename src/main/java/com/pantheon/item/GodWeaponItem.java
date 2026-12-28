@@ -41,6 +41,26 @@ public class GodWeaponItem extends SwordItem {
       if (!attacker.level().isClientSide && attacker.level() instanceof ServerLevel sw) {
          sw.sendParticles(this.god.domain.domainParticle(), target.getX(), target.getY(0.5), target.getZ(), 8, 0.3, 0.4, 0.3, 0.04);
          switch (this.god) {
+            case SKADI:
+               target.setTicksFrozen(300);
+               break;
+            case QUIONE:
+               target.setTicksFrozen(300);
+               target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
+               break;
+            case BOREAS:
+               this.push(attacker, target, 1.8);
+               target.setTicksFrozen(200);
+               break;
+            case ATENA:
+               attacker.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 1));
+               break;
+            case HERMES:
+               attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 80, 2));
+               break;
+            case HEFESTO:
+               target.igniteForSeconds(6.0F);
+               break;
             case ANUBIS:
                target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 0));
                target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
@@ -104,7 +124,8 @@ public class GodWeaponItem extends SwordItem {
 
    private boolean canThrow() {
       return this.god == GodType.THOR || this.god == GodType.POSEIDON || this.god == GodType.ODIN
-         || this.god == GodType.ZEUS || this.god == GodType.KHONSHU;
+         || this.god == GodType.ZEUS || this.god == GodType.KHONSHU || this.god == GodType.SKADI
+         || this.god == GodType.ATENA || this.god == GodType.HEFESTO;
    }
 
    // Clique direito arremessa. Com Shift, o Mjolnir faz voar enquanto o botao estiver segurado.

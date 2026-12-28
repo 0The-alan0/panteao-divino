@@ -45,7 +45,8 @@ public class GodPowers {
    public static void applyPassiveBuffs(ServerPlayer player, GodType god) {
       if (god != null) {
          int dur = 280;
-         boolean flies = god == GodType.ZEUS || god == GodType.KHONSHU || god == GodType.RA || god == GodType.APOLO || god == GodType.ETERNITY;
+         boolean flies = god == GodType.ZEUS || god == GodType.KHONSHU || god == GodType.RA || god == GodType.APOLO || god == GodType.ETERNITY
+            || god == GodType.HERMES || god == GodType.BOREAS;
          if (!player.isCreative() && !player.isSpectator() && player.getAbilities().mayfly != flies) {
             player.getAbilities().mayfly = flies;
             if (!flies) {
@@ -58,6 +59,29 @@ public class GodPowers {
          player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, 1, true, false));
          player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, dur, 1, true, false));
          switch (god) {
+            case SKADI:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 0, true, false));
+               break;
+            case QUIONE:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 0, true, false));
+               break;
+            case BOREAS:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 1, true, false));
+               break;
+            case ATENA:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               break;
+            case HERMES:
+               player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 2, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 1, true, false));
+               break;
+            case HEFESTO:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, dur, 0, true, false));
+               break;
             case ETERNITY:
                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 4, true, false));
                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, 3, true, false));
@@ -144,6 +168,10 @@ public class GodPowers {
       PowerFx.start(player, god, com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).level(god));
       if (god == GodType.ETERNITY) {
          bigBang(player);
+         return;
+      }
+      if (god == GodType.SKADI || god == GodType.QUIONE || god == GodType.BOREAS || god == GodType.ATENA || god == GodType.HERMES || god == GodType.HEFESTO) {
+         newGodPower(player, god);
          return;
       }
       ServerLevel world = player.serverLevel();
@@ -369,6 +397,44 @@ public class GodPowers {
             player.displayClientMessage(Component.literal("⚔ Ares soltou o Grito de Guerra! Exército imparável!").withStyle(ChatFormatting.RED), true);
       }
 
+      player.getCooldowns().addCooldown(ModItems.DIVINE_SCEPTER, god.cooldownTicks);
+   }
+
+   private static void newGodPower(ServerPlayer player, GodType god) {
+      ServerLevel world = player.serverLevel();
+      if (god == GodType.HERMES) {
+         Vec3 dash = player.getLookAngle().scale(2.8);
+         player.setDeltaMovement(dash.x, Math.max(0.3, dash.y), dash.z);
+         player.hurtMarked = true;
+         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 3));
+         player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 120, 0));
+      }
+      if (god == GodType.ATENA) {
+         player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 3));
+         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 2));
+      }
+      for (LivingEntity t : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(god == GodType.HERMES ? 4.0 : 12.0),
+            e -> e != player && e.isAlive() && (e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof ServantEntity s && s.isEnemy()))) {
+         t.hurt(world.damageSources().indirectMagic(player, player), 18.0F);
+         if (god == GodType.SKADI || god == GodType.QUIONE || god == GodType.BOREAS) {
+            t.setTicksFrozen(400);
+            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 160, 3));
+         }
+         if (god == GodType.QUIONE) {
+            t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 120, 0));
+         }
+         if (god == GodType.BOREAS) {
+            pushOut(player.position(), t, 3.0, 0.8);
+         }
+         if (god == GodType.HEFESTO) {
+            t.igniteForSeconds(8.0F);
+         }
+         world.sendParticles(god.domain.domainParticle(), t.getX(), t.getY() + 1.0, t.getZ(), 30, 0.4, 0.7, 0.4, 0.05);
+      }
+      net.minecraft.core.particles.ParticleOptions cloud = god == GodType.HEFESTO ? ParticleTypes.LAVA : god.domain.domainParticle();
+      world.sendParticles(cloud, player.getX(), player.getY() + 1.5, player.getZ(), 200, 6.0, 1.5, 6.0, 0.05);
+      world.playSound(null, player.blockPosition(), god.domain == com.pantheon.god.GodDomain.WINTER ? SoundEvents.GLASS_BREAK : SoundEvents.FIRECHARGE_USE,
+         SoundSource.PLAYERS, 1.2F, 0.7F);
       player.getCooldowns().addCooldown(ModItems.DIVINE_SCEPTER, god.cooldownTicks);
    }
 
