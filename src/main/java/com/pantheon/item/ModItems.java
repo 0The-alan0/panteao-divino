@@ -55,6 +55,15 @@ public class ModItems {
    private static final Map<GodType, Item[]> CAPTAIN_SETS = new EnumMap<>(GodType.class);
    private static final Map<GodType, Item> CAPTAIN_WEAPONS = new EnumMap<>(GodType.class);
    public static CreativeModeTab PANTHEON_GROUP;
+   public static Item[] GUARD_ARMOR;
+   public static final Item GUARD_SWORD = register("guard_sword",
+      new SwordItem(Tiers.IRON, new Properties().stacksTo(1).attributes(SwordItem.createAttributes(Tiers.IRON, 4, -2.4F))));
+   public static final Item AMBROSIA = register("ambrosia", new Item(new Properties().stacksTo(64).rarity(Rarity.EPIC).food(
+      new net.minecraft.world.food.FoodProperties.Builder().nutrition(20).saturationModifier(1.2F).alwaysEdible()
+         .effect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 600, 3), 1.0F)
+         .effect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.ABSORPTION, 2400, 4), 1.0F)
+         .effect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 1200, 2), 1.0F)
+         .build())));
 
    public static Item getWeaponForGod(GodType god) {
       return WEAPONS.getOrDefault(god, ANUBIS_WEAPON);
@@ -126,6 +135,8 @@ public class ModItems {
             new SwordItem(Tiers.NETHERITE, new Properties().stacksTo(1).rarity(Rarity.RARE).attributes(SwordItem.createAttributes(Tiers.NETHERITE, 6, -2.4F)))));
       }
 
+      GUARD_ARMOR = armorSet("guard", GodArmorMaterials.guard());
+
       PANTHEON_GROUP = (CreativeModeTab)Registry.register(
          BuiltInRegistries.CREATIVE_MODE_TAB,
          ResourceLocation.fromNamespaceAndPath("pantheon", "main"),
@@ -136,6 +147,11 @@ public class ModItems {
                entries.accept(PANTHEON_TOME);
                entries.accept(DIVINE_SCEPTER);
                entries.accept(COMMAND_BANNER);
+               entries.accept(AMBROSIA);
+               entries.accept(GUARD_SWORD);
+               for (Item piece : GUARD_ARMOR) {
+                  entries.accept(piece);
+               }
                entries.accept(ModBlocks.THRONE_SEAT);
 
                for (GodType g : GodType.values()) {

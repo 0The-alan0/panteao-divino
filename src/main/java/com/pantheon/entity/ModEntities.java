@@ -32,6 +32,12 @@ public class ModEntities {
       Builder.<EternityEntity>of(EternityEntity::new, MobCategory.MISC).sized(5.0F, 14.0F).clientTrackingRange(10).build()
    );
 
+   public static final EntityType<EffectEntity> EFFECT = Registry.register(
+      BuiltInRegistries.ENTITY_TYPE,
+      ResourceLocation.fromNamespaceAndPath("pantheon", "effect"),
+      Builder.<EffectEntity>of(EffectEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(12).updateInterval(20).build()
+   );
+
    public static void init() {
       FabricDefaultAttributeRegistry.register(ETERNITY, EternityEntity.attributes());
       FabricDefaultAttributeRegistry.register(SERVANT, ServantEntity.createServantAttributes());

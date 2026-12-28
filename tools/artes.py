@@ -21,6 +21,7 @@ G={'anubis':((40,36,52),(226,176,48),(150,70,220),'ears','Anúbis'),
 'loki':((34,110,58),(218,180,60),(110,255,140),'horns','Loki'),
 'hades':((34,30,44),(100,80,140),(80,235,200),'crown','Hades'),
 'ares':((140,30,30),(120,122,134),(255,60,40),'crest','Ares'),
+'guard':((170,140,70),(225,230,240),(60,140,255),'crest','Guarda de Asgard'),
 'eternity':((24,16,58),(120,110,220),(255,255,255),'halo','Eternidade'),
 'skadi':((96,128,160),(232,240,248),(130,220,255),'hood','Skadi'),
 'quione':((180,224,244),(250,252,255),(90,170,255),'crown','Quione'),
@@ -154,6 +155,17 @@ for g,(n,k) in {'skadi':('Lança de Gelo de Skadi','spear'),'quione':('Cetro da 
     save(weapon(base if g!='atena' else (210,200,170),trim,gem,k),f'textures/item/{g}_weapon.png')
     js(f'models/item/{g}_weapon.json',{"parent":"minecraft:item/handheld","textures":{"layer0":f"pantheon:item/{g}_weapon"}})
     lang[f'item.pantheon.{g}_weapon']=n
+save(weapon((200,205,220),(220,180,70),(60,140,255),'sword'),'textures/item/guard_sword.png')
+js('models/item/guard_sword.json',{"parent":"minecraft:item/handheld","textures":{"layer0":"pantheon:item/guard_sword"}})
+js('models/item/eternity_weapon.json',{"parent":"minecraft:builtin/entity","gui_light":"front","textures":{"particle":"pantheon:item/eternity_weapon"},"display":{
+ "thirdperson_righthand":{"translation":[0,4,0]},"thirdperson_lefthand":{"translation":[0,4,0]},"firstperson_righthand":{"translation":[2,3,0],"scale":[0.7,0.7,0.7]},
+ "firstperson_lefthand":{"translation":[2,3,0],"scale":[0.7,0.7,0.7]},"gui":{"rotation":[0,0,-45],"scale":[0.7,0.7,0.7]},"ground":{"scale":[0.5,0.5,0.5]}}})
+lang['item.pantheon.guard_sword']='Espada da Guarda de Asgard'
+lang['item.pantheon.ambrosia']='Ambrosia da Eternidade'
+save(weapon((250,210,90),(255,240,180),(255,255,255),'staff'),'textures/item/ambrosia.png')
+js('models/item/ambrosia.json',{"parent":"minecraft:item/generated","textures":{"layer0":"pantheon:item/ambrosia"}})
+amb=Image.new('RGBA',(16,16)); dd=ImageDraw.Draw(amb); dd.ellipse([3,4,12,13],fill=(255,205,80),outline=(130,80,10)); dd.point((6,6),fill=(255,255,255)); dd.line([8,4,10,1],fill=(90,160,70))
+save(amb,'textures/item/ambrosia.png')
 js('lang/pt_br.json',lang)
 en=json.load(open(R+'lang/en_us.json')); [en.setdefault(k,v) for k,v in lang.items()]; js('lang/en_us.json',en)
 # modelos 3D (atlas 4x4 de cores)

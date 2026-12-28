@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 public final class EternityRealm {
-   public static final ResourceKey<Level> KEY = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("pantheon", "eternity"));
+   public static final ResourceKey<Level> KEY = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("pantheon", "eternity_realm"));
 
    public static void enter(ServerPlayer player) {
       ServerLevel realm = player.server.getLevel(KEY);
@@ -34,14 +34,14 @@ public final class EternityRealm {
          pd.returnZ = player.getZ();
          data.setDirty();
       }
-      int y = realm.getMinBuildHeight() + 3;
+      int y = realm.getMinBuildHeight() + 4;
       realm.getChunk(0, 0);
       realm.getChunk(0, 1);
       player.teleportTo(realm, 0.5, y, 0.5, 0.0F, -15.0F);
       if (realm.getEntitiesOfClass(EternityEntity.class, new AABB(-20, y - 10, -4, 20, y + 20, 40)).isEmpty()) {
          EternityEntity being = ModEntities.ETERNITY.create(realm);
          if (being != null) {
-            being.moveTo(0.5, y - 1.0, 16.5, 180.0F, 0.0F);
+            being.moveTo(0.5, y, 16.5, 180.0F, 0.0F);
             being.setYBodyRot(180.0F);
             being.setYHeadRot(180.0F);
             realm.addFreshEntity(being);

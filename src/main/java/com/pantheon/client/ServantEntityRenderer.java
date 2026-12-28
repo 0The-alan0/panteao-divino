@@ -23,7 +23,7 @@ public class ServantEntityRenderer extends HumanoidMobRenderer<ServantEntity, Hu
    }
 
    public ResourceLocation getTextureLocation(ServantEntity entity) {
-      return entity.getDomain().servantTexture();
+      return ResourceLocation.fromNamespaceAndPath("pantheon", "textures/entity/servant_" + entity.getGod().id + ".png");
    }
 
    protected void scale(ServantEntity entity, PoseStack matrices, float amount) {

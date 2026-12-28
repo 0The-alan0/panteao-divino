@@ -20,7 +20,7 @@ public class PantheonSavedData extends SavedData {
    private final Map<UUID, PantheonSavedData.PlayerData> players = new HashMap<>();
    public static final Factory<PantheonSavedData> TYPE = new Factory<>(PantheonSavedData::new, PantheonSavedData::readNbt, null);
 
-   public boolean asgardBuilt;
+   public final java.util.Set<String> builtRealms = new java.util.HashSet<>();
 
    public static PantheonSavedData get(MinecraftServer server) {
       ServerLevel overworld = server.getLevel(Level.OVERWORLD);
@@ -45,7 +45,9 @@ public class PantheonSavedData extends SavedData {
    public static PantheonSavedData readNbt(CompoundTag nbt, Provider lookup) {
       PantheonSavedData state = new PantheonSavedData();
       ListTag list = nbt.getList("Players", 10);
-      state.asgardBuilt = nbt.getBoolean("AsgardBuilt");
+      for (String id : nbt.getString("Realms").split(",")) {
+         state.builtRealms.add(id);
+      }
 
       for (int i = 0; i < list.size(); i++) {
          CompoundTag p = list.getCompound(i);
@@ -110,7 +112,7 @@ public class PantheonSavedData extends SavedData {
       }
 
       nbt.put("Players", list);
-      nbt.putBoolean("AsgardBuilt", this.asgardBuilt);
+      nbt.putString("Realms", String.join(",", this.builtRealms));
       return nbt;
    }
 

@@ -90,11 +90,33 @@ public class PantheonMod implements ModInitializer {
             com.pantheon.god.Levels.addXp(player, xp);
          }
       });
+      // /panteaoevoluir sobe o deus atual ao nivel 20; /panteaoevoluir todos sobe todos.
+      CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
+         Commands.literal("panteaoevoluir").requires(src -> src.hasPermission(2))
+            .executes(ctx -> {
+               ServerPlayer p = ctx.getSource().getPlayerOrException();
+               PantheonSavedData data = PantheonSavedData.get(p.server);
+               PantheonSavedData.PlayerData pd = data.getOrCreate(p.getUUID());
+               pd.levels[pd.god.ordinal()] = 20;
+               data.setDirty();
+               ctx.getSource().sendSuccess(() -> Component.literal(pd.god.displayName + " agora é nível 20!"), false);
+               return 1;
+            })
+            .then(Commands.literal("todos").executes(ctx -> {
+               ServerPlayer p = ctx.getSource().getPlayerOrException();
+               PantheonSavedData data = PantheonSavedData.get(p.server);
+               java.util.Arrays.fill(data.getOrCreate(p.getUUID()).levels, 20);
+               data.setDirty();
+               ctx.getSource().sendSuccess(() -> Component.literal("Todos os deuses agora são nível 20!"), false);
+               return 1;
+            }))));
       // Atalho para testar (so com cheats): /panteaonivel 20 poe todos os deuses nesse nivel.
       CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
          Commands.literal("panteaoasgard").requires(src -> src.hasPermission(2)).executes(ctx -> {
-            com.pantheon.world.AsgardRealm.ensure(ctx.getSource().getServer());
-            ctx.getSource().sendSuccess(() -> Component.literal("Asgard pronta"), false);
+            for (com.pantheon.god.GodDomain d : com.pantheon.god.GodDomain.values()) {
+               com.pantheon.world.Realms.ensure(ctx.getSource().getServer(), d);
+            }
+            ctx.getSource().sendSuccess(() -> Component.literal("Reinos prontos"), false);
             return 1;
          })));
       CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(

@@ -158,6 +158,11 @@ public class ServantEntity extends PathfinderMob {
       this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
    }
 
+   public void makeGuard() {
+      this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.GUARD_SWORD));
+      this.wear(ModItems.GUARD_ARMOR);
+   }
+
    public void makeCaptain() {
       this.captain = true;
       GodType god = this.getGod();
@@ -299,15 +304,15 @@ public class ServantEntity extends PathfinderMob {
                   }
                   break;
                case GATHER:
-                  if (++this.gatherTimer >= 260 && owner != null) {
+                  if (++this.gatherTimer >= 200 && owner != null) {
                      this.gatherTimer = 0;
-                     ItemStack gift = new ItemStack(this.getDomain().gatherItem, 2);
+                     ItemStack gift = Loot.roll(this.getDomain(), this.random);
                      if (!owner.getInventory().add(gift)) {
                         owner.drop(gift, false);
                      }
 
                      owner.displayClientMessage(
-                        Component.literal("✦ " + this.getGod().servantName + " trouxe recursos para você: 2x ")
+                        Component.literal("✦ " + this.getGod().servantName + " trouxe: " + gift.getCount() + "x ")
                            .withStyle(ChatFormatting.GOLD)
                            .append(gift.getHoverName()),
                         true

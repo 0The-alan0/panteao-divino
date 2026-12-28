@@ -1,13 +1,12 @@
 package com.pantheon.world;
 
 import com.pantheon.data.PantheonSavedData;
+import com.pantheon.entity.EffectEntity;
+import com.pantheon.god.GodDomain;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,129 +17,82 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
-// Animacao: faixa colorida desce, leva o jogador, some e deixa a marca no chao.
+// Faixa de luz desce, leva o jogador, some e deixa a marca no chao.
 public final class Bifrost {
-   private static final int[] COLORS = {0xFF2030, 0xFF8C00, 0xFFE600, 0x30E050, 0x20C8FF, 0x2850FF, 0xA040FF};
    private static final Map<UUID, Trip> TRIPS = new HashMap<>();
-   private static final int GO = 50;
+   private static final int GO = 45;
 
-   private static final class Trip {
-      final boolean toAsgard;
-      int age;
-      Vec3 from;
-      Vec3 to;
-      ServerLevel fromWorld;
-      ServerLevel toWorld;
-
-      Trip(boolean toAsgard) {
-         this.toAsgard = toAsgard;
-      }
+   private record Trip(GodDomain to, int[] age) {
    }
 
-   public static void travel(ServerPlayer player, boolean toAsgard) {
-      if (TRIPS.containsKey(player.getUUID()) || (toAsgard && player.level().dimension() == AsgardRealm.KEY)) {
+   // to == null significa voltar para a Terra
+   public static void travel(ServerPlayer player, GodDomain to) {
+      if (TRIPS.containsKey(player.getUUID()) || (to != null && player.level().dimension() == Realms.key(to))) {
          return;
       }
-      Trip t = new Trip(toAsgard);
-      t.from = player.position();
-      t.fromWorld = player.serverLevel();
-      TRIPS.put(player.getUUID(), t);
-      t.fromWorld.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 1.4F);
+      TRIPS.put(player.getUUID(), new Trip(to, new int[1]));
+      effects(player.serverLevel(), player.position(), color(to), GO + 8);
+      player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 1.4F);
+      player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 2.0F, 0.8F);
    }
 
-   private static DustParticleOptions dust(int rgb, float size) {
-      return new DustParticleOptions(new Vector3f((rgb >> 16 & 255) / 255.0F, (rgb >> 8 & 255) / 255.0F, (rgb & 255) / 255.0F), size);
+   private static int color(GodDomain to) {
+      return to == null || to == GodDomain.ASGARD ? 0 : to.accentColor & 0xFFFFFF;
    }
 
-   private static void spawn(ServerLevel w, ParticleOptions p, double x, double y, double z) {
-      for (ServerPlayer viewer : w.players()) {
-         w.sendParticles(viewer, p, true, x, y, z, 1, 0, 0, 0, 0);
-      }
+   private static void effects(ServerLevel w, Vec3 at, int color, int beamLife) {
+      EffectEntity.spawn(w, at, EffectEntity.BEAM, color, beamLife, 1.8F);
+      EffectEntity.spawn(w, at, EffectEntity.MARK, color, 260, 4.5F);
    }
 
-   private static void beam(ServerLevel w, Vec3 at, int age, double bottom) {
-      for (int c = 0; c < COLORS.length; c++) {
-         DustParticleOptions d = dust(COLORS[c], 2.5F);
-         double a = Math.PI * 2 * c / COLORS.length + age * 0.25;
-         for (double h = bottom; h < 36; h += 1.2) {
-            spawn(w, d, at.x + Math.cos(a) * 1.3, at.y + h, at.z + Math.sin(a) * 1.3);
-         }
-      }
-      for (double h = bottom; h < 36; h += 2.0) {
-         spawn(w, ParticleTypes.END_ROD, at.x, at.y + h, at.z);
-      }
-   }
-
-   private static void mark(ServerLevel w, Vec3 at) {
-      DustParticleOptions gold = dust(0xFFC840, 1.3F);
-      DustParticleOptions white = dust(0xE8F8FF, 1.0F);
-      double y = at.y + 0.1;
-      for (int i = 0; i < 64; i++) {
-         double a = Math.PI * 2 * i / 64;
-         spawn(w, gold, at.x + Math.cos(a) * 3.5, y, at.z + Math.sin(a) * 3.5);
-         spawn(w, gold, at.x + Math.cos(a) * 2.6, y, at.z + Math.sin(a) * 2.6);
-      }
-      // estrela entrelacada no centro
-      for (int k = 0; k < 8; k++) {
-         double a = Math.PI * 2 * k / 8;
-         double b = Math.PI * 2 * (k + 3) / 8;
-         for (double s = 0; s <= 1; s += 0.08) {
-            spawn(w, white, at.x + 2.6 * (Math.cos(a) * (1 - s) + Math.cos(b) * s), y, at.z + 2.6 * (Math.sin(a) * (1 - s) + Math.sin(b) * s));
-         }
-      }
-   }
-
-   private static void arrive(ServerPlayer player, Trip t) {
+   private static void arrive(ServerPlayer player, GodDomain dest) {
       MinecraftServer server = player.server;
+      PantheonSavedData data = PantheonSavedData.get(server);
+      PantheonSavedData.PlayerData pd = data.getOrCreate(player.getUUID());
+      ServerLevel world;
+      Vec3 at;
       float yaw = player.getYRot();
-      if (t.toAsgard) {
-         ServerLevel asgard = AsgardRealm.ensure(server);
-         if (asgard == null) {
-            return;
-         }
-         if (player.level() == asgard) {
+      if (dest != null) {
+         world = Realms.ensure(server, dest);
+         if (world == null) {
             return;
          }
          if (player.level().dimension() == Level.OVERWORLD) {
-            PantheonSavedData data = PantheonSavedData.get(server);
-            PantheonSavedData.PlayerData pd = data.getOrCreate(player.getUUID());
             pd.returnDim = Level.OVERWORLD.location().toString();
             pd.returnX = player.getX();
             pd.returnY = player.getY();
             pd.returnZ = player.getZ();
             data.setDirty();
          }
-         t.toWorld = asgard;
-         t.to = new Vec3(0.5, AsgardRealm.Y + 1, 38.5);
+         at = new Vec3(0.5, Realms.floor(dest) + 1, dest == GodDomain.COSMIC ? 6.5 : 38.5);
          yaw = 180.0F;
       } else {
-         ServerLevel earth = server.overworld();
-         PantheonSavedData.PlayerData pd = PantheonSavedData.get(server).getOrCreate(player.getUUID());
-         t.toWorld = earth;
+         world = server.overworld();
          if (pd.returnDim.equals(Level.OVERWORLD.location().toString())) {
-            t.to = new Vec3(pd.returnX, pd.returnY, pd.returnZ);
+            at = new Vec3(pd.returnX, pd.returnY, pd.returnZ);
          } else {
-            int x = earth.getSharedSpawnPos().getX();
-            int z = earth.getSharedSpawnPos().getZ();
-            earth.getChunk(x >> 4, z >> 4);
-            t.to = new Vec3(x + 0.5, earth.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z + 0.5);
+            int x = world.getSharedSpawnPos().getX();
+            int z = world.getSharedSpawnPos().getZ();
+            world.getChunk(x >> 4, z >> 4);
+            at = new Vec3(x + 0.5, world.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z + 0.5);
          }
       }
-      player.teleportTo(t.toWorld, t.to.x, t.to.y, t.to.z, yaw, 0.0F);
+      player.teleportTo(world, at.x, at.y, at.z, yaw, 0.0F);
       player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0, true, false));
-      t.toWorld.playSound(null, player.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.0F, 1.5F);
+      effects(world, at, color(dest), 40);
+      world.playSound(null, player.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.0F, 1.5F);
    }
 
    public static void tick(MinecraftServer server) {
-      // quem cai da ilha volta para a ponte
-      ServerLevel asgard = server.getLevel(AsgardRealm.KEY);
-      if (asgard != null) {
-         for (ServerPlayer p : java.util.List.copyOf(asgard.players())) {
-            if (p.getY() < 40) {
-               p.fallDistance = 0;
-               p.teleportTo(asgard, 0.5, AsgardRealm.Y + 1, 38.5, 180.0F, 0.0F);
+      // quem cai de uma ilha volta para a ponte
+      for (ServerLevel w : server.getAllLevels()) {
+         if (Realms.isRealm(w.dimension())) {
+            for (ServerPlayer p : java.util.List.copyOf(w.players())) {
+               if (p.getY() < 40 && !w.dimension().location().getPath().endsWith("cosmic")) {
+                  p.fallDistance = 0;
+                  p.teleportTo(w, 0.5, Realms.Y + 1, 38.5, 180.0F, 0.0F);
+               }
             }
          }
       }
@@ -153,27 +105,13 @@ public final class Bifrost {
             it.remove();
             continue;
          }
-         t.age++;
-         if (t.age < GO) {
-            beam(t.fromWorld, t.from, t.age, Math.max(0.0, 36 - t.age * 2.0));
-            if (t.age > 25) {
-               player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 8, 3, true, false));
-            }
-         } else if (t.age == GO) {
+         int age = ++t.age()[0];
+         if (age > 22 && age < GO) {
+            player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 8, 4, true, false));
+         } else if (age >= GO) {
             player.removeEffect(MobEffects.LEVITATION);
-            mark(t.fromWorld, t.from);
-            arrive(player, t);
-            if (t.to == null) {
-               it.remove();
-            }
-         } else if (t.age < GO + 40) {
-            beam(t.toWorld, t.to, t.age, 0.0);
-         } else if (t.age % 8 == 0) {
-            mark(t.toWorld, t.to);
-            mark(t.fromWorld, t.from);
-         }
-         if (t.age > GO + 180) {
             it.remove();
+            arrive(player, t.to());
          }
       }
    }

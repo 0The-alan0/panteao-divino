@@ -30,6 +30,13 @@ public final class PowerFx {
    }
 
    public static void start(ServerPlayer player, GodType god, int level) {
+      int rgb = god.domain.accentColor & 0xFFFFFF;
+      if (god == GodType.ETERNITY) {
+         com.pantheon.entity.EffectEntity.spawn(player.serverLevel(), player.position(), com.pantheon.entity.EffectEntity.COSMOS, rgb, 60, 28.0F);
+      } else {
+         com.pantheon.entity.EffectEntity.spawn(player.serverLevel(), player.position(), com.pantheon.entity.EffectEntity.WAVE, rgb, 30, 9.0F + level / 4.0F);
+         com.pantheon.entity.EffectEntity.spawn(player.serverLevel(), player.position(), com.pantheon.entity.EffectEntity.MARK, rgb, 50, 3.5F);
+      }
       ACTIVE.add(new Fx(player.serverLevel(), player.position(), god, 0.8F + level / 25.0F));
    }
 

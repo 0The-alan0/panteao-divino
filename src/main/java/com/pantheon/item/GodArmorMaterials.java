@@ -47,7 +47,14 @@ public class GodArmorMaterials {
       return CAPTAIN.get(god);
    }
 
+   private static Holder<ArmorMaterial> guard;
+
+   public static Holder<ArmorMaterial> guard() {
+      return guard;
+   }
+
    public static void init() {
+      guard = register("divine_guard");
       for (GodType d : GodType.values()) {
          MATERIALS.put(d, register("divine_" + d.id));
          CAPTAIN.put(d, register("captain_" + d.id));

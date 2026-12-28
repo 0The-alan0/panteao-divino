@@ -245,5 +245,15 @@
  "item.pantheon.boreas_weapon": "Lâmina do Vento Gélido",
  "item.pantheon.atena_weapon": "Lança de Atena",
  "item.pantheon.hermes_weapon": "Caduceu",
- "item.pantheon.hefesto_weapon": "Martelo da Forja"
+ "item.pantheon.hefesto_weapon": "Martelo da Forja",
+ "item.pantheon.guard_helmet": "Elmo de Guarda de Asgard",
+ "item.pantheon.guard_chestplate": "Peitoral de Guarda de Asgard",
+ "item.pantheon.guard_leggings": "Calças de Guarda de Asgard",
+ "item.pantheon.guard_boots": "Botas de Guarda de Asgard",
+ "item.pantheon.captain_guard_helmet": "Elmo do Capitão de Guarda de Asgard",
+ "item.pantheon.captain_guard_chestplate": "Peitoral do Capitão de Guarda de Asgard",
+ "item.pantheon.captain_guard_leggings": "Calças do Capitão de Guarda de Asgard",
+ "item.pantheon.captain_guard_boots": "Botas do Capitão de Guarda de Asgard",
+ "item.pantheon.guard_sword": "Espada da Guarda de Asgard",
+ "item.pantheon.ambrosia": "Ambrosia da Eternidade"
 }

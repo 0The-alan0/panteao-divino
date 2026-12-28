@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "pantheon",
- "version": "1.4.0",
+ "version": "1.5.0",
  "name": "Panteão Divino",
  "description": "Torne-se um deus (Anúbis, Khonshu, Rá, Poseidon, Zeus, Hades e mais), invoque servos, construa tronos gigantes e castelos, e comande seu exército para conquistar outros reinos!",
  "authors": [
@@ -24,5 +24,8 @@
   "minecraft": "~1.21.1",
   "java": ">=21",
   "fabric-api": "*"
- }
+ },
+ "mixins": [
+  "pantheon.mixins.json"
+ ]
 }

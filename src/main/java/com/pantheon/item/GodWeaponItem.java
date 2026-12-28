@@ -128,27 +128,23 @@ public class GodWeaponItem extends SwordItem {
          || this.god == GodType.ATENA || this.god == GodType.HEFESTO;
    }
 
-   // Clique direito arremessa. Com Shift, o Mjolnir faz voar enquanto o botao estiver segurado.
+   private static final java.util.Set<java.util.UUID> FLYING = new java.util.HashSet<>();
+
+   // Segurar o clique direito mira; soltar arremessa. Com Shift, o Mjolnir voa.
    @Override
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack stack = player.getItemInHand(hand);
-      if (this.god == GodType.THOR && player.isShiftKeyDown()) {
-         player.startUsingItem(hand);
-         return InteractionResultHolder.consume(stack);
-      }
-      if (!this.canThrow() || player.getCooldowns().isOnCooldown(this)) {
+      boolean fly = this.god == GodType.THOR && player.isShiftKeyDown();
+      if (!fly && (!this.canThrow() || player.getCooldowns().isOnCooldown(this))) {
          return InteractionResultHolder.pass(stack);
       }
-      if (!level.isClientSide) {
-         ThrownWeaponEntity thrown = new ThrownWeaponEntity(level, player);
-         thrown.setItem(stack.copyWithCount(1));
-         thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.8F, 0.0F);
-         level.addFreshEntity(thrown);
-         level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
-         stack.shrink(1);
+      if (fly) {
+         FLYING.add(player.getUUID());
+      } else {
+         FLYING.remove(player.getUUID());
       }
-      player.getCooldowns().addCooldown(this, 10);
-      return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+      player.startUsingItem(hand);
+      return InteractionResultHolder.consume(stack);
    }
 
    @Override
@@ -158,25 +154,40 @@ public class GodWeaponItem extends SwordItem {
 
    @Override
    public UseAnim getUseAnimation(ItemStack stack) {
-      return this.god == GodType.THOR ? UseAnim.SPEAR : UseAnim.NONE;
+      return this.canThrow() ? UseAnim.SPEAR : UseAnim.NONE;
    }
 
    @Override
    public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
-      if (this.god == GodType.THOR) {
-         user.setDeltaMovement(user.getLookAngle().scale(1.2));
+      if (this.god == GodType.THOR && FLYING.contains(user.getUUID())) {
+         user.setDeltaMovement(user.getLookAngle().scale(1.3));
          user.fallDistance = 0.0F;
          if (level instanceof ServerLevel world) {
-            world.sendParticles(ParticleTypes.ELECTRIC_SPARK, user.getX(), user.getY() + 1.0, user.getZ(), 6, 0.3, 0.4, 0.3, 0.05);
+            world.sendParticles(ParticleTypes.ELECTRIC_SPARK, user.getX(), user.getY() + 0.5, user.getZ(), 8, 0.3, 0.3, 0.3, 0.05);
          }
       }
    }
 
    @Override
    public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
-      if (this.god == GodType.THOR && !level.isClientSide) {
-         user.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
+      if (FLYING.contains(user.getUUID())) {
+         if (!level.isClientSide) {
+            user.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
+         }
+         return;
       }
+      if (!(user instanceof Player player) || !this.canThrow() || this.getUseDuration(stack, user) - remaining < 6) {
+         return;
+      }
+      if (!level.isClientSide) {
+         ThrownWeaponEntity thrown = new ThrownWeaponEntity(level, player);
+         thrown.setItem(stack.copyWithCount(1));
+         thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.0F, 0.0F);
+         level.addFreshEntity(thrown);
+         level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+         stack.shrink(1);
+      }
+      player.getCooldowns().addCooldown(this, 10);
    }
 
    private void push(LivingEntity attacker, LivingEntity target, double strength) {

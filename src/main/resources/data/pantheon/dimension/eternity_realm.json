@@ -1,5 +1,5 @@
 {
- "type": "pantheon:eternity",
+ "type": "pantheon:eternity_realm",
  "generator": {
   "type": "minecraft:flat",
   "settings": {
@@ -15,6 +15,10 @@
     },
     {
      "block": "minecraft:water",
+     "height": 1
+    },
+    {
+     "block": "minecraft:barrier",
      "height": 1
     }
    ],
