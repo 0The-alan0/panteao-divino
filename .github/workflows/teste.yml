@@ -1,0 +1,31 @@
+name: Testar no jogo
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/teste.yml', 'tools/teste.txt']
+permissions:
+  contents: write
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10' }
+      - name: Servidor
+        run: |
+          mkdir -p run; echo eula=true > run/eula.txt; echo online-mode=false > run/server.properties
+          (sleep 150; echo "execute in pantheon:eternity run forceload add 0 0"; sleep 10; echo "execute in pantheon:eternity run summon pantheon:eternity 0 3 0"; echo "summon pantheon:servant 0 100 0"; sleep 10; echo stop) | timeout 400 gradle runServer > server.txt 2>&1 || true
+      - name: Cliente
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri > /dev/null
+          echo "onboardAccessibility:false" > run/options.txt
+          timeout 240 xvfb-run -a gradle runClient > client.txt 2>&1 || true
+      - name: Guardar
+        if: always()
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          { echo "== SERVIDOR"; grep -E -A4 'Done \(|ERROR|Exception|pantheon|Summoned|Unknown' server.txt | head -90; echo "== CLIENTE"; grep -E -A4 'ERROR|Exception|pantheon|Sound engine|atlas' client.txt | head -90; } > teste-log.txt
+          git add teste-log.txt; git commit -m "Resultado do teste" && git pull --rebase && git push
