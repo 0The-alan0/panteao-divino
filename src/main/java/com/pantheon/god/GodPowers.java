@@ -283,10 +283,10 @@ public class GodPowers {
             break;
          case ODIN:
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 2));
-            int strikes = 0;
+            int strikes2 = 0;
 
             for (LivingEntity t : targets) {
-               if (strikes++ >= 5) {
+               if (strikes2++ >= 5) {
                   break;
                }
 
@@ -339,9 +339,9 @@ public class GodPowers {
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300, 3));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 1));
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 2));
-            AABB allyBox = player.getBoundingBox().inflate(24.0);
+            AABB allyBox2 = player.getBoundingBox().inflate(24.0);
 
-            for (ServantEntity ally : world.getEntitiesOfClass(ServantEntity.class, allyBox, s -> !s.isEnemy() && player.getUUID().equals(s.getOwnerUuid()))) {
+            for (ServantEntity ally : world.getEntitiesOfClass(ServantEntity.class, allyBox2, s -> !s.isEnemy() && player.getUUID().equals(s.getOwnerUuid()))) {
                ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300, 2));
                ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 300, 1));
                ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 1));

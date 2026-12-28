@@ -22,7 +22,7 @@ public class ServantEntityRenderer extends HumanoidMobRenderer<ServantEntity, Hu
       );
    }
 
-   public ResourceLocation getTexture(ServantEntity entity) {
+   public ResourceLocation getTextureLocation(ServantEntity entity) {
       return entity.getDomain().servantTexture();
    }
 

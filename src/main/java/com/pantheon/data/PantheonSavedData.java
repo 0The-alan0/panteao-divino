@@ -18,7 +18,7 @@ import net.minecraft.world.level.saveddata.SavedData.Factory;
 public class PantheonSavedData extends SavedData {
    private static final String NAME = "pantheon_divino_data";
    private final Map<UUID, PantheonSavedData.PlayerData> players = new HashMap<>();
-   public static final Factory<PantheonSavedData> TYPE = new Factory(PantheonSavedData::new, PantheonSavedData::readNbt, null);
+   public static final Factory<PantheonSavedData> TYPE = new Factory<>(PantheonSavedData::new, PantheonSavedData::readNbt, null);
 
    public static PantheonSavedData get(MinecraftServer server) {
       ServerLevel overworld = server.getLevel(Level.OVERWORLD);

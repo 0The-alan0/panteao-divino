@@ -25,7 +25,7 @@ public class GodRealmManager {
       }
 
       switch (god.domain) {
-         case UNDERWORLD:
+         case UNDERWORLD: {
             ServerLevel nether = player.server.getLevel(Level.NETHER);
             if (nether == null) {
                return;
@@ -41,7 +41,8 @@ public class GodRealmManager {
                false
             );
             break;
-         case SKY:
+         }
+         case SKY: {
             ServerLevel overworld = player.server.getLevel(Level.OVERWORLD);
             if (overworld == null) {
                return;
@@ -59,7 +60,8 @@ public class GodRealmManager {
                false
             );
             break;
-         case MOON:
+         }
+         case MOON: {
             ServerLevel overworld = player.server.getLevel(Level.OVERWORLD);
             if (overworld == null) {
                return;
@@ -76,7 +78,8 @@ public class GodRealmManager {
                false
             );
             break;
-         case SUN:
+         }
+         case SUN: {
             ServerLevel overworld = player.server.getLevel(Level.OVERWORLD);
             if (overworld == null) {
                return;
@@ -89,7 +92,8 @@ public class GodRealmManager {
                false
             );
             break;
-         case OCEAN:
+         }
+         case OCEAN: {
             ServerLevel overworld = player.server.getLevel(Level.OVERWORLD);
             if (overworld == null) {
                return;
@@ -104,7 +108,8 @@ public class GodRealmManager {
                false
             );
             break;
-         case DESERT:
+         }
+         case DESERT: {
             ServerLevel overworld = player.server.getLevel(Level.OVERWORLD);
             if (overworld == null) {
                return;
@@ -117,6 +122,7 @@ public class GodRealmManager {
                   .withStyle(new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD}),
                false
             );
+         }
       }
    }
 
