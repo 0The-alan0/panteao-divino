@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  {
+   "item": "minecraft:rotten_flesh"
+  },
+  {
+   "item": "minecraft:rotten_flesh"
+  },
+  {
+   "item": "minecraft:amethyst_shard"
+  },
+  {
+   "item": "minecraft:redstone_block"
+  }
+ ],
+ "result": {
+  "id": "pantheon:heart",
+  "count": 1
+ }
+}

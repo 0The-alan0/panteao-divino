@@ -56,6 +56,22 @@ public class EffectRenderer extends EntityRenderer<EffectEntity> {
          Quads.cylinder(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(BEAM)), 1.4F * (1.0F - t) + 0.1F, 0.0F, 14.0F, -age * 0.2F, colors, a);
          pose.translate(0.0F, 1.0F, 0.0F);
          Quads.sphere(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(BEAM)), r * 0.4F, main, a / 3);
+      } else if (e.kind() == EffectEntity.PORTAL) {
+         float r = e.size() * Math.min(1.0F, age / 10.0F) * Math.max(0.05F, fade);
+         var dark = buffers.getBuffer(RenderType.endPortal());
+         for (int i = 0; i < 24; i++) {
+            double a0 = Math.PI * 2 * i / 24, a1 = Math.PI * 2 * (i + 1) / 24;
+            var p = pose.last().pose();
+            float x0 = (float) Math.cos(a0) * r, z0 = (float) Math.sin(a0) * r, x1 = (float) Math.cos(a1) * r, z1 = (float) Math.sin(a1) * r;
+            dark.addVertex(p, 0, 0.09F, 0);
+            dark.addVertex(p, x1, 0.09F, z1);
+            dark.addVertex(p, x0, 0.09F, z0);
+            dark.addVertex(p, 0, 0.09F, 0);
+         }
+         Quads.flat(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(RING)), r * 1.18F, 0.11F, main, 255);
+         pose.mulPose(Axis.YP.rotationDegrees(age * 11.0F));
+         Quads.cylinder(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(BEAM)), r, 0.0F, 1.6F, -age * 0.3F, colors, (int) (200 * fade));
+         Quads.cylinder(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(BEAM)), r * 0.7F, 0.0F, 2.6F, -age * 0.45F, new int[]{main, 0xFFD040}, (int) (120 * fade));
       } else {
          pose.translate(0.0F, 2.0F, 0.0F);
          float r = 1.0F + e.size() * t;

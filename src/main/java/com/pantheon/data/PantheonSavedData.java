@@ -72,6 +72,7 @@ public class PantheonSavedData extends SavedData {
             d.xp[t.ordinal()] = p.getInt("Xp_" + t.id);
          }
          d.returnDim = p.getString("ReturnDim");
+         d.servantOf = p.getString("ServantOf");
          d.returnX = p.getDouble("ReturnX");
          d.returnY = p.getDouble("ReturnY");
          d.returnZ = p.getDouble("ReturnZ");
@@ -105,6 +106,7 @@ public class PantheonSavedData extends SavedData {
             p.putInt("Xp_" + t.id, d.xp[t.ordinal()]);
          }
          p.putString("ReturnDim", d.returnDim);
+         p.putString("ServantOf", d.servantOf);
          p.putDouble("ReturnX", d.returnX);
          p.putDouble("ReturnY", d.returnY);
          p.putDouble("ReturnZ", d.returnZ);
@@ -127,6 +129,7 @@ public class PantheonSavedData extends SavedData {
       public final int[] levels = new int[GodType.values().length];
       public final int[] xp = new int[GodType.values().length];
       public String returnDim = "";
+      public String servantOf = "";
       public double returnX, returnY, returnZ;
 
       public int level(GodType g) {

@@ -53,6 +53,12 @@ public class GodArmorMaterials {
       return guard;
    }
 
+   private static final Map<GodType, Holder<ArmorMaterial>> SERVANT = new EnumMap<>(GodType.class);
+
+   public static Holder<ArmorMaterial> servant(GodType god) {
+      return SERVANT.computeIfAbsent(god, g -> register("servant_" + g.id));
+   }
+
    public static void init() {
       guard = register("divine_guard");
       for (GodType d : GodType.values()) {

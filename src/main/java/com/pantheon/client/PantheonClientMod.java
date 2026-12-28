@@ -50,6 +50,8 @@ public class PantheonClientMod implements ClientModInitializer {
       EntityRendererRegistry.register(ModEntities.ETERNITY, EternityRenderer::new);
       EntityRendererRegistry.register(ModEntities.EFFECT, EffectRenderer::new);
       CosmicRender.register();
+      GodArmor.registerAll();
+      EntityRendererRegistry.register(ModEntities.CITIZEN, CitizenRenderer::new);
       openGodsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.open_gods", Type.KEYSYM, 71, "key.categories.pantheon"));
       openCommandsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.open_commands", Type.KEYSYM, 72, "key.categories.pantheon"));
       summonKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.summon_servants", Type.KEYSYM, 82, "key.categories.pantheon"));

@@ -132,8 +132,8 @@ public class ServantEntity extends PathfinderMob {
       if (!isEnemy) {
          this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
       }
-      this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.getWeaponForGod(god)));
-      this.wear(ModItems.getArmorSet(god));
+      this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(isBoss ? ModItems.getWeaponForGod(god) : ModItems.getServantWeapon(god)));
+      this.wear(isBoss ? ModItems.getArmorSet(god) : ModItems.getServantArmor(god));
       if (isEnemy) {
          String prefix = isBoss ? "♛ Rei Inimigo de " : "Guarda Inimigo de ";
          this.setCustomName(
@@ -228,6 +228,9 @@ public class ServantEntity extends PathfinderMob {
 
    public void tick() {
       super.tick();
+      if (this.captain && this.tickCount % 100 == 0 && this.level() instanceof net.minecraft.server.level.ServerLevel world) {
+         CaptainPower.use(world, this);
+      }
       if (!this.level().isClientSide) {
          ServerLevel world = (ServerLevel)this.level();
          if (this.getDomain().isAquatic()) {

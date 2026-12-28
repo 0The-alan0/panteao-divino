@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "pantheon:item/servant_odin_weapon"
+ }
+}

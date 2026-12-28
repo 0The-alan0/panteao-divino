@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 // Efeito visual desenhado em 3D (faixa, marca, onda, explosao cosmica).
 public class EffectEntity extends Entity {
-   public static final int BEAM = 0, MARK = 1, WAVE = 2, COSMOS = 3;
+   public static final int BEAM = 0, MARK = 1, WAVE = 2, COSMOS = 3, PORTAL = 4;
    private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(EffectEntity.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(EffectEntity.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(EffectEntity.class, EntityDataSerializers.INT);

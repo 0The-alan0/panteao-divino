@@ -49,7 +49,7 @@ public class PantheonMod implements ModInitializer {
                if (!pd.starterKitGiven) {
                   pd.starterKitGiven = true;
                   data.setDirty();
-                  player.getInventory().add(new ItemStack(ModItems.PANTHEON_TOME));
+                  player.getInventory().add(new ItemStack(ModItems.HEART));
                   player.getInventory().add(new ItemStack(ModItems.DIVINE_SCEPTER));
                   player.getInventory().add(new ItemStack(ModItems.COMMAND_BANNER));
                   player.displayClientMessage(
@@ -91,6 +91,7 @@ public class PantheonMod implements ModInitializer {
          }
       });
       // /panteaoevoluir sobe o deus atual ao nivel 20; /panteaoevoluir todos sobe todos.
+      net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, srv) -> com.pantheon.world.Bifrost.cancel(handler.getPlayer()));
       CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
          Commands.literal("panteaoevoluir").requires(src -> src.hasPermission(2))
             .executes(ctx -> {
@@ -113,7 +114,7 @@ public class PantheonMod implements ModInitializer {
       // Atalho para testar (so com cheats): /panteaonivel 20 poe todos os deuses nesse nivel.
       CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
          Commands.literal("panteaoasgard").requires(src -> src.hasPermission(2)).executes(ctx -> {
-            for (com.pantheon.god.GodDomain d : com.pantheon.god.GodDomain.values()) {
+            for (com.pantheon.god.GodType d : com.pantheon.god.GodType.values()) {
                com.pantheon.world.Realms.ensure(ctx.getSource().getServer(), d);
             }
             ctx.getSource().sendSuccess(() -> Component.literal("Reinos prontos"), false);

@@ -71,7 +71,7 @@ public class PantheonNetwork {
                            EternityRealm.leave(player);
                         }
                         if (god == GodType.ODIN || god == GodType.LOKI || god == GodType.THOR) {
-                           com.pantheon.world.Bifrost.travel(player, com.pantheon.god.GodDomain.ASGARD);
+                           com.pantheon.world.Bifrost.travel(player, god);
                         }
                         player.displayClientMessage(
                            Component.literal("✦ Você agora é " + god.displayName + " — " + god.title + "!")
@@ -132,7 +132,13 @@ public class PantheonNetwork {
             GodPowers.tryCastActivePower(player, god);
             break;
          case "go_eternity":
-            EternityRealm.enter(player);
+            if (player.isCreative()) {
+               EternityRealm.enter(player);
+            } else if (player.getInventory().clearOrCountMatchingItems(x -> x.is(com.pantheon.item.ModItems.HEART), 1, player.inventoryMenu.getCraftSlots()) > 0) {
+               EternityRealm.enter(player);
+            } else {
+               player.displayClientMessage(Component.literal("✦ Você precisa comer um Coração do Vazio para ver a Eternidade."), false);
+            }
             break;
          case "summon_captain":
             KingdomManager.summonCaptain(player, god);

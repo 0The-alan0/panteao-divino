@@ -56,6 +56,10 @@ public class ModItems {
    private static final Map<GodType, Item> CAPTAIN_WEAPONS = new EnumMap<>(GodType.class);
    public static CreativeModeTab PANTHEON_GROUP;
    public static Item[] GUARD_ARMOR;
+   private static final Map<GodType, Item[]> SERVANT_SETS = new EnumMap<>(GodType.class);
+   private static final Map<GodType, Item> SERVANT_WEAPONS = new EnumMap<>(GodType.class);
+   private static final Map<GodType, Item> FOODS = new EnumMap<>(GodType.class);
+   public static final Item HEART = register("heart", new HeartItem());
    public static final Item GUARD_SWORD = register("guard_sword",
       new SwordItem(Tiers.IRON, new Properties().stacksTo(1).attributes(SwordItem.createAttributes(Tiers.IRON, 4, -2.4F))));
    public static final Item AMBROSIA = register("ambrosia", new Item(new Properties().stacksTo(64).rarity(Rarity.EPIC).food(
@@ -86,6 +90,18 @@ public class ModItems {
 
    public static Item[] getArmorSet(GodType god) {
       return ARMOR_SETS.get(god);
+   }
+
+   public static Item getFood(GodType god) {
+      return god == GodType.ETERNITY ? AMBROSIA : FOODS.get(god);
+   }
+
+   public static Item[] getServantArmor(GodType god) {
+      return SERVANT_SETS.getOrDefault(god, ARMOR_SETS.get(god));
+   }
+
+   public static Item getServantWeapon(GodType god) {
+      return SERVANT_WEAPONS.getOrDefault(god, ETERNITY_WEAPON);
    }
 
    public static Item[] getCaptainArmor(GodType god) {
@@ -135,6 +151,15 @@ public class ModItems {
             new SwordItem(Tiers.NETHERITE, new Properties().stacksTo(1).rarity(Rarity.RARE).attributes(SwordItem.createAttributes(Tiers.NETHERITE, 6, -2.4F)))));
       }
 
+      for (GodType g : GodType.values()) {
+         if (g == GodType.ETERNITY) {
+            continue;
+         }
+         SERVANT_SETS.put(g, armorSet("servant_" + g.id, GodArmorMaterials.servant(g)));
+         SERVANT_WEAPONS.put(g, register("servant_" + g.id + "_weapon",
+            new SwordItem(Tiers.DIAMOND, new Properties().stacksTo(1).attributes(SwordItem.createAttributes(Tiers.DIAMOND, 4, -2.4F)))));
+         FOODS.put(g, register("food_" + g.id, new GodFoodItem(g)));
+      }
       GUARD_ARMOR = armorSet("guard", GodArmorMaterials.guard());
 
       PANTHEON_GROUP = (CreativeModeTab)Registry.register(
@@ -148,6 +173,14 @@ public class ModItems {
                entries.accept(DIVINE_SCEPTER);
                entries.accept(COMMAND_BANNER);
                entries.accept(AMBROSIA);
+               entries.accept(HEART);
+               for (GodType g : FOODS.keySet()) {
+                  entries.accept(FOODS.get(g));
+                  entries.accept(SERVANT_WEAPONS.get(g));
+                  for (Item piece : SERVANT_SETS.get(g)) {
+                     entries.accept(piece);
+                  }
+               }
                entries.accept(GUARD_SWORD);
                for (Item piece : GUARD_ARMOR) {
                   entries.accept(piece);

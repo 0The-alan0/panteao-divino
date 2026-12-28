@@ -38,7 +38,14 @@ public class ModEntities {
       Builder.<EffectEntity>of(EffectEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(12).updateInterval(20).build()
    );
 
+   public static final EntityType<CitizenEntity> CITIZEN = Registry.register(
+      BuiltInRegistries.ENTITY_TYPE,
+      ResourceLocation.fromNamespaceAndPath("pantheon", "citizen"),
+      Builder.<CitizenEntity>of(CitizenEntity::new, MobCategory.MISC).sized(0.6F, 1.95F).clientTrackingRange(8).build()
+   );
+
    public static void init() {
+      FabricDefaultAttributeRegistry.register(CITIZEN, CitizenEntity.attributes());
       FabricDefaultAttributeRegistry.register(ETERNITY, EternityEntity.attributes());
       FabricDefaultAttributeRegistry.register(SERVANT, ServantEntity.createServantAttributes());
    }
