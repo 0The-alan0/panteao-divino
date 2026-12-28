@@ -22,7 +22,7 @@ import java.util.List;
 
 // Usado so no teste automatico, para tirar prints. Nao vai no mod final.
 public class ShotDriver implements ClientModInitializer {
-   private record Step(int wait, Runnable run) {}
+   private record Step(int delay, Runnable action) {}
    private final List<Step> steps = new ArrayList<>();
    private int index, timer, idle;
    private Minecraft mc;
@@ -121,9 +121,9 @@ public class ShotDriver implements ClientModInitializer {
          }
          if (client.screen != null) client.setScreen(null);
          if (steps.isEmpty()) script();
-         if (index < steps.size() && ++timer >= steps.get(index).wait()) {
+         if (index < steps.size() && ++timer >= steps.get(index).delay()) {
             timer = 0;
-            steps.get(index++).run().run();
+            steps.get(index++).action().run();
          }
       });
    }
