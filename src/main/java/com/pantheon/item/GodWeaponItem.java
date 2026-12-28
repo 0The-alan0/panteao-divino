@@ -1,6 +1,14 @@
 package com.pantheon.item;
 
+import com.pantheon.entity.ThrownWeaponEntity;
 import com.pantheon.god.GodType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -92,6 +100,61 @@ public class GodWeaponItem extends SwordItem {
       }
 
       return super.hurtEnemy(stack, target, attacker);
+   }
+
+   private boolean canThrow() {
+      return this.god == GodType.THOR || this.god == GodType.POSEIDON || this.god == GodType.ODIN
+         || this.god == GodType.ZEUS || this.god == GodType.KHONSHU;
+   }
+
+   // Clique direito arremessa. Com Shift, o Mjolnir faz voar enquanto o botao estiver segurado.
+   @Override
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+      ItemStack stack = player.getItemInHand(hand);
+      if (this.god == GodType.THOR && player.isShiftKeyDown()) {
+         player.startUsingItem(hand);
+         return InteractionResultHolder.consume(stack);
+      }
+      if (!this.canThrow() || player.getCooldowns().isOnCooldown(this)) {
+         return InteractionResultHolder.pass(stack);
+      }
+      if (!level.isClientSide) {
+         ThrownWeaponEntity thrown = new ThrownWeaponEntity(level, player);
+         thrown.setItem(stack.copy());
+         thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.8F, 0.0F);
+         level.addFreshEntity(thrown);
+         level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+      }
+      player.getCooldowns().addCooldown(this, 40);
+      return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+   }
+
+   @Override
+   public int getUseDuration(ItemStack stack, LivingEntity user) {
+      return 72000;
+   }
+
+   @Override
+   public UseAnim getUseAnimation(ItemStack stack) {
+      return this.god == GodType.THOR ? UseAnim.SPEAR : UseAnim.NONE;
+   }
+
+   @Override
+   public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
+      if (this.god == GodType.THOR) {
+         user.setDeltaMovement(user.getLookAngle().scale(1.2));
+         user.fallDistance = 0.0F;
+         if (level instanceof ServerLevel world) {
+            world.sendParticles(ParticleTypes.ELECTRIC_SPARK, user.getX(), user.getY() + 1.0, user.getZ(), 6, 0.3, 0.4, 0.3, 0.05);
+         }
+      }
+   }
+
+   @Override
+   public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
+      if (this.god == GodType.THOR && !level.isClientSide) {
+         user.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
+      }
    }
 
    private void push(LivingEntity attacker, LivingEntity target, double strength) {

@@ -1,26 +1,10 @@
 plugins { id 'fabric-loom' version '1.7.4' }
-
-repositories {
-    flatDir { dirs 'original' }
-    mavenCentral()
-}
-configurations { decompiler }
-
+version = '1.1.0'
+base { archivesName = 'panteao-divino' }
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.1'
     mappings loom.officialMojangMappings()
     modImplementation 'net.fabricmc:fabric-loader:0.16.14'
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.105.0+1.21.1'
-    modImplementation 'local:panteao:1.0.0'
-    decompiler 'org.vineflower:vineflower:1.10.1'
 }
-
-tasks.register('decompilar', JavaExec) {
-    classpath = configurations.decompiler
-    mainClass = 'org.jetbrains.java.decompiler.main.decompiler.ConsoleDecompiler'
-    doFirst {
-        def jars = fileTree(dir: '.gradle/loom-cache/remapped_mods', include: '**/*panteao*.jar').files
-        if (jars.isEmpty()) throw new GradleException('jar remapeado nao encontrado')
-        args jars.first().absolutePath, file('decompilado').absolutePath
-    }
-}
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }

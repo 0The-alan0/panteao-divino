@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 
 public class PantheonClientMod implements ClientModInitializer {
    private static KeyMapping openGodsKey;
@@ -30,6 +31,7 @@ public class PantheonClientMod implements ClientModInitializer {
    public void onInitializeClient() {
       EntityRendererRegistry.register(ModEntities.SERVANT, ServantEntityRenderer::new);
       EntityRendererRegistry.register(ModEntities.SEAT, NoopRenderer::new);
+      EntityRendererRegistry.register(ModEntities.THROWN_WEAPON, ctx -> new ThrownItemRenderer<>(ctx, 1.6F, true));
       openGodsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.open_gods", Type.KEYSYM, 71, "key.categories.pantheon"));
       openCommandsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.open_commands", Type.KEYSYM, 72, "key.categories.pantheon"));
       summonKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.summon_servants", Type.KEYSYM, 82, "key.categories.pantheon"));

@@ -20,6 +20,12 @@ public class ModEntities {
       Builder.of(SeatEntity::new, MobCategory.MISC).sized(0.1F, 0.1F).clientTrackingRange(4).build()
    );
 
+   public static final EntityType<ThrownWeaponEntity> THROWN_WEAPON = Registry.register(
+      BuiltInRegistries.ENTITY_TYPE,
+      ResourceLocation.fromNamespaceAndPath("pantheon", "thrown_weapon"),
+      Builder.<ThrownWeaponEntity>of(ThrownWeaponEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(2).build()
+   );
+
    public static void init() {
       FabricDefaultAttributeRegistry.register(SERVANT, ServantEntity.createServantAttributes());
    }
