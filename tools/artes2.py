@@ -1,14 +1,19 @@
 exec(open('tools/artes.py').read())
-import colorsys
+import colorsys, glob, sys
+sys.path.insert(0,'tools')
+from pixel import tone, cloth as fold, blob, polish
 lang=json.load(open(R+'lang/pt_br.json'))
 def hd(name,base,trim,gem,seed):
     rnd=random.Random(seed)
     def paint(kind,f,u,v,w,h):  # u,v em meio-texel
         W,H=w*2,h*2
         light={'top':1.18,'front':1.0,'back':.9,'left':.8,'right':.8,'bot':.6}[f]
-        def c(col,k=1.0): return sh(col,k*light*rnd.uniform(.96,1.04))
+        lv=fold(name+kind,u,v,W,H,f)
+        def c(col,k=1.0):
+            extra=-3 if k<.65 else -2 if k<.82 else -1 if k<.95 else 0 if k<1.08 else 1 if k<1.2 else 2
+            return tone(col,extra+lv)
         edge=u==0 or u==W-1 or v==0 or v==H-1
-        grad=1.18-.38*v/max(1,H-1)
+        grad=1.0
         if kind=='head':
             if f=='front' and v>=7 and 3<=u<=12: 
                 if u in(3,12) or v==7: return c(trim,.9)
@@ -39,9 +44,9 @@ def hd(name,base,trim,gem,seed):
             if v>=19: return None
             if f=='front' and 11<=v<=15: return c(gem) if (u in(3,4) and v==13) else c(trim,grad)
             if f=='front' and u in(3,4): return c(trim,.85)
-        if edge: return c(base,.55)
-        if u==1 and v%4==1: return c(trim,1.2)   # rebites
-        return c(base,grad*(1.08 if (u+v)%7==0 else 1))
+        if edge: return c(base,.75) if (u==0 or v==0) else c(base,.6)
+        if u==2 and v in(2,H-4): return c(trim,1.2)   # rebites
+        return c(base)
     def cube2(im,u0,v0,w,h,d,kind):
         faces={'top':(u0+d,v0,w,d),'bot':(u0+d+w,v0,w,d),'right':(u0,v0+d,d,h),'front':(u0+d,v0+d,w,h),'left':(u0+d+w,v0+d,d,h),'back':(u0+d+w+d,v0+d,w,h)}
         for f,(x,y,fw,fh) in faces.items():
@@ -53,9 +58,12 @@ def hd(name,base,trim,gem,seed):
     b=Image.new('RGBA',(128,64)); cube2(b,16,16,8,12,4,'waist'); cube2(b,0,16,4,12,4,'leg')
     save(a,f'textures/models/armor/{name}_layer_1.png'); save(b,f'textures/models/armor/{name}_layer_2.png')
 def solid(name,col):
-    im=Image.new('RGBA',(64,64)); r2=random.Random(name)
+    im=Image.new('RGBA',(64,64))
     for y in range(64):
-        for x in range(64): im.putpixel((x,y),sh(col,(1.22,1.05,.95,.82)[(y//2)%4]*r2.uniform(.95,1.05)))
+        for x in range(64):
+            k=y%8; lv=1 if k<2 else -1 if k>5 else 0
+            if blob(name,x,y,4)<12: lv-=1
+            im.putpixel((x,y),tone(col,lv))
     save(im,f'textures/models/armor/acc_{name}.png')
 def rot(c,deg,dv=1.0):
     h,l,s=colorsys.rgb_to_hls(*[x/255 for x in c]); return tuple(int(x*255) for x in colorsys.hls_to_rgb((h+deg/360)%1,min(1,l*dv),s))
@@ -113,7 +121,7 @@ for i,(g,(base,trim,gem,helm,nome)) in enumerate(G.items()):
                     if part=='body' and yy in(11,12): col=trim
                     if part=='body' and yy>=4 and (xx==7 or xx==8) and n==1: col=trim
                     if part!='leg' and yy==4: col=trim
-                    s.putpixel((x+xx,y+yy),sh(col,rr.uniform(.9,1.08)))
+                    s.putpixel((x+xx,y+yy),tone(col,fold(f'{g}{n}{part}',xx%4,yy,4,h,'front' if xx%8<4 else 'left')))
         save(s,f'textures/entity/citizen_{g}_{n}.png')
 hd('divine_guard',(170,140,70),(225,230,240),(60,140,255),'guard'); solid('guard',(225,230,240))
 lang['item.pantheon.ambrosia']='Amrita'
@@ -122,3 +130,7 @@ lang['entity.pantheon.citizen']='Morador'
 js('lang/pt_br.json',lang)
 en=json.load(open(R+'lang/en_us.json')); [en.setdefault(k,v) for k,v in lang.items()]; js('lang/en_us.json',en)
 js('models/item/heart.json',{"parent":"minecraft:item/generated","textures":{"layer0":"pantheon:item/heart"}})
+
+# acabamento dos icones
+for f in glob.glob(R+'textures/item/*.png'):
+    if not f.endswith('_3d.png') and not f.endswith('heart.png'): polish(f)

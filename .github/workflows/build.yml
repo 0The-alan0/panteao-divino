@@ -24,5 +24,5 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           grep -E -A3 'error:|FAILED|BUILD|wrong' log.txt | head -150 > ultimo-log.txt
           git add ultimo-log.txt
-          if ls build/libs/*.jar; then mkdir -p jar; rm -f jar/*; cp build/libs/panteao-divino-1.6.0.jar jar/; git add jar; fi
+          if ls build/libs/*.jar; then mkdir -p jar; rm -f jar/*; cp build/libs/panteao-divino-1.7.0.jar jar/; git add jar; fi
           git commit -m "Resultado da montagem" && git push

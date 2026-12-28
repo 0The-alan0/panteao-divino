@@ -1,5 +1,7 @@
 from PIL import Image,ImageDraw
-import json,os,math,random
+import json,os,math,random,sys
+sys.path.insert(0,'tools')
+from pixel import tone
 R='src/main/resources/assets/pantheon/'
 def sh(c,f): return tuple(max(0,min(255,int(x*f))) for x in c[:3])+(255,)
 def save(im,p):
@@ -173,7 +175,7 @@ def model(name,cols,boxes,scale=1.0):
     tex=Image.new('RGBA',(16,16))
     for i,c in enumerate(cols):
         for x in range(4):
-            for y in range(4): tex.putpixel((i*4+x,y),sh(c,[1.15,1,.95,.82][(x+y)%4]))
+            for y in range(4): tex.putpixel((i*4+x,y),tone(c,1 if x+y<2 else -1 if x+y>4 else 0))
     save(tex,f'textures/item/{name}_3d.png')
     els=[]
     for (f,t,c,*rot) in boxes:

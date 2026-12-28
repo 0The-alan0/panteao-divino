@@ -182,6 +182,12 @@ public final class Realms {
       set(w, 2, y + 4, -16, Blocks.PURPUR_SLAB);
       w.setBlock(new BlockPos(0, y + 4, -15), com.pantheon.block.ModBlocks.THRONE_SEAT.defaultBlockState(), 2);
       chest(w, new BlockPos(3, y + 4, -14), ModItems.AMBROSIA, 9);
+      for (int x = -2; x <= 2; x++) {
+         for (int h = 4; h <= 10; h++) {
+            set(w, x, y + h, -17, h == 10 ? Blocks.SEA_LANTERN : Blocks.PURPUR_PILLAR);
+         }
+      }
+      EternityPainting.hang(w, new BlockPos(0, y + 8, -16));
       for (int i = 0; i < 12; i++) {
          double a = Math.PI * 2 * i / 12;
          int px = (int) Math.round(Math.cos(a) * 30), pz = (int) Math.round(Math.sin(a) * 30);
@@ -236,6 +242,9 @@ public final class Realms {
          w.setBlock(bp.pos(), bp.state(), 2);
       }
       chest(w, new BlockPos(4, Y + 1, -18), ModItems.getFood(g), 3);
+      if (moon) {
+         EternityPainting.hang(w, new BlockPos(0, Y + 7, -26));
+      }
       decorate(w, g, rnd);
       int[][] houses = {{-28, 8}, {28, 8}, {-30, -12}, {30, -12}, {-18, 26}, {18, 26}, {-32, 24}, {32, 24}};
       for (int[] h : houses) {

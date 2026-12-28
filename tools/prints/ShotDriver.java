@@ -1,7 +1,6 @@
 package com.pantheon.client;
 
 import com.pantheon.god.GodType;
-import com.pantheon.god.GodDomain;
 import com.pantheon.item.ModItems;
 import com.pantheon.network.PantheonNetwork;
 import com.pantheon.world.Bifrost;
@@ -60,7 +59,7 @@ public class ShotDriver implements ClientModInitializer {
       shot(30, "02-armadura-eternidade");
       cam(1, CameraType.FIRST_PERSON);
       look(1, 0, 10);
-      at(1, () -> server(p -> Bifrost.travel(p, GodDomain.ASGARD)));
+      at(1, () -> server(p -> Bifrost.travel(p, GodType.THOR)));
       cam(1, CameraType.THIRD_PERSON_BACK);
       look(1, 0, -10);
       shot(18, "03-bifrost");
@@ -93,13 +92,32 @@ public class ShotDriver implements ClientModInitializer {
       shot(14, "08-voo-do-thor");
       at(5, () -> { mc.options.keyUse.setDown(false); mc.options.keyShift.setDown(false); });
       cam(2, CameraType.FIRST_PERSON);
-      at(10, () -> server(p -> Bifrost.travel(p, GodDomain.COSMIC)));
+      at(10, () -> server(p -> Bifrost.travel(p, GodType.ETERNITY)));
       look(150, 180, -5);
       shot(60, "09-santuario-cosmico");
       cam(5, CameraType.THIRD_PERSON_BACK);
       look(2, 180, 25);
       at(2, () -> server(p -> com.pantheon.god.PowerFx.start(p, GodType.ETERNITY, 20)));
       shot(20, "10-poder-da-eternidade");
+      cam(60, CameraType.FIRST_PERSON);
+      cmd(2, "effect give @s minecraft:night_vision infinite 0 true");
+      cmd(2, "tp @s 0.5 7 -9.5 180 -12");
+      at(2, () -> { mc.player.getAbilities().flying = true; mc.player.onUpdateAbilities(); });
+      look(5, 180, -12);
+      shot(60, "11-quadro-santuario");
+      at(10, () -> server(p -> Bifrost.travel(p, GodType.KHONSHU)));
+      cmd(220, "tp @s 0.5 106 -15 180 -5");
+      at(2, () -> { mc.player.getAbilities().flying = true; mc.player.onUpdateAbilities(); });
+      look(5, 180, -5);
+      shot(80, "12-quadro-lua");
+      cmd(5, "tp @s 0.5 101 22 0 5");
+      cam(5, CameraType.THIRD_PERSON_FRONT);
+      cmd(2, "item replace entity @s armor.head with pantheon:khonshu_helmet");
+      cmd(1, "item replace entity @s armor.chest with pantheon:khonshu_chestplate");
+      cmd(1, "item replace entity @s armor.legs with pantheon:khonshu_leggings");
+      cmd(1, "item replace entity @s armor.feet with pantheon:khonshu_boots");
+      look(5, 0, 0);
+      shot(60, "13-armadura-e-moradores");
       at(60, () -> mc.stop());
    }
 

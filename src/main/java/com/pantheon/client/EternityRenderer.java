@@ -52,14 +52,38 @@ public class EternityRenderer extends HumanoidMobRenderer<EternityEntity, Humano
          Quads.sphere(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(planet)), 0.7F + (i % 3) * 0.35F, 0xFFFFFF, 255);
          pose.popPose();
       }
-      // aureola
+      // aureola com o mesmo efeito do portal do End
       pose.pushPose();
       pose.translate(0.0F, 12.5F, 0.0F);
+      var portal = buffers.getBuffer(RenderType.endPortal());
       pose.mulPose(Axis.XP.rotationDegrees(90.0F));
       pose.mulPose(Axis.YP.rotationDegrees(age));
-      Quads.flat(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(
-         ResourceLocation.fromNamespaceAndPath("pantheon", "textures/fx/mark.png"))), 4.0F, 0.0F, 0xC0A0FF, 220);
+      ring(pose, portal, 3.8F, 0.18F, 48);
+      ring(pose, portal, 2.9F, 0.11F, 40);
+      for (int i = 0; i < 16; i++) {   // runas
+         pose.pushPose();
+         pose.mulPose(Axis.YP.rotationDegrees(i * 22.5F));
+         Quads.box(pose.last(), portal, -0.09F, -0.05F, 3.1F, 0.09F, 0.05F, 3.55F);
+         Quads.box(pose.last(), portal, -0.22F, -0.05F, i % 2 == 0 ? 3.15F : 3.4F, 0.22F, 0.05F, i % 2 == 0 ? 3.27F : 3.52F);
+         pose.popPose();
+      }
+      for (int i = 0; i < 5; i++) {   // estrela
+         pose.pushPose();
+         pose.mulPose(Axis.YP.rotationDegrees(i * 72.0F));
+         Quads.box(pose.last(), portal, -2.69F, -0.05F, 0.80F, 2.69F, 0.05F, 0.96F);
+         pose.popPose();
+      }
       pose.popPose();
+   }
+
+   private static void ring(PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer c, float r, float w, int n) {
+      float half = (float) (Math.PI * (r + w) / n);
+      for (int i = 0; i < n; i++) {
+         pose.pushPose();
+         pose.mulPose(Axis.YP.rotationDegrees(i * 360.0F / n));
+         Quads.box(pose.last(), c, -half, -0.06F, r - w, half, 0.06F, r + w);
+         pose.popPose();
+      }
    }
 
    @Override
