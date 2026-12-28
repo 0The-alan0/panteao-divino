@@ -28,3 +28,4 @@ public final class EternityPainting {
          .ifPresent(v -> w.addFreshEntity(new Painting(w, at, Direction.SOUTH, v)));
    }
 }
+
