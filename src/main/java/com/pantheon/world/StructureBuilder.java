@@ -124,7 +124,7 @@ public class StructureBuilder {
             () -> {
                KingdomManager.setAllServantsOrder(player, ServantOrder.GUARD, origin);
                if (god == GodType.ETERNITY) {
-                  EternityPainting.hang(world, origin.offset(0, 7, -10));
+                  EternityPainting.hangAboveThrone(world, origin);
                }
             }
          )

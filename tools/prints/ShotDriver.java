@@ -106,9 +106,9 @@ public class ShotDriver implements ClientModInitializer {
       look(5, 180, -12);
       shot(60, "11-quadro-santuario");
       at(10, () -> server(p -> Bifrost.travel(p, GodType.KHONSHU)));
-      cmd(220, "tp @s 0.5 106 -15 180 -5");
+      cmd(220, "tp @s 0.5 103 -12 180 -30");
       at(2, () -> { mc.player.getAbilities().flying = true; mc.player.onUpdateAbilities(); });
-      look(5, 180, -5);
+      look(5, 180, -28);
       shot(80, "12-quadro-lua");
       cmd(5, "tp @s 0.5 101 22 0 5");
       cam(5, CameraType.THIRD_PERSON_FRONT);
