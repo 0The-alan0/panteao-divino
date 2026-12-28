@@ -17,7 +17,7 @@ jobs:
       - name: Servidor
         run: |
           mkdir -p run; echo eula=true > run/eula.txt; echo online-mode=false > run/server.properties
-          (sleep 150; echo "execute in pantheon:eternity_realm run forceload add 0 0"; sleep 10; echo "execute in pantheon:eternity_realm run summon pantheon:eternity_realm 0 3 0"; echo "summon pantheon:servant 0 100 0"; sleep 10; echo panteaoasgard; sleep 60; echo stop) | timeout 460 gradle runServer > server.txt 2>&1 || true
+          (sleep 150; echo "execute in pantheon:eternity_realm run forceload add 0 0"; sleep 10; echo "execute in pantheon:eternity_realm run summon pantheon:eternity 0 4 0"; echo "summon pantheon:servant 0 100 0"; sleep 10; echo panteaoasgard; sleep 60; echo stop) | timeout 460 gradle runServer > server.txt 2>&1 || true
       - name: Cliente
         run: |
           sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri > /dev/null
