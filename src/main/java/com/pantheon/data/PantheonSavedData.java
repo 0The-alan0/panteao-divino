@@ -20,6 +20,8 @@ public class PantheonSavedData extends SavedData {
    private final Map<UUID, PantheonSavedData.PlayerData> players = new HashMap<>();
    public static final Factory<PantheonSavedData> TYPE = new Factory<>(PantheonSavedData::new, PantheonSavedData::readNbt, null);
 
+   public boolean asgardBuilt;
+
    public static PantheonSavedData get(MinecraftServer server) {
       ServerLevel overworld = server.getLevel(Level.OVERWORLD);
       return overworld == null ? new PantheonSavedData() : (PantheonSavedData)overworld.getDataStorage().computeIfAbsent(TYPE, "pantheon_divino_data");
@@ -43,6 +45,7 @@ public class PantheonSavedData extends SavedData {
    public static PantheonSavedData readNbt(CompoundTag nbt, Provider lookup) {
       PantheonSavedData state = new PantheonSavedData();
       ListTag list = nbt.getList("Players", 10);
+      state.asgardBuilt = nbt.getBoolean("AsgardBuilt");
 
       for (int i = 0; i < list.size(); i++) {
          CompoundTag p = list.getCompound(i);
@@ -107,6 +110,7 @@ public class PantheonSavedData extends SavedData {
       }
 
       nbt.put("Players", list);
+      nbt.putBoolean("AsgardBuilt", this.asgardBuilt);
       return nbt;
    }
 

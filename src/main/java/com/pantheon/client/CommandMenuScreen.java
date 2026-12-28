@@ -44,7 +44,7 @@ public class CommandMenuScreen extends Screen {
 
       String realmLabel = switch (this.god.domain) {
          case UNDERWORLD -> "☠ Ir ao Submundo (Nether)";
-         case SKY -> this.god == GodType.ZEUS ? "⚡ Ir ao Olimpo (Céu)" : "⚡ Ir a Asgard (Céu)";
+         case SKY -> this.god == GodType.THOR ? "⚔ Ir a Asgard" : "⚡ Ir ao Olimpo (Céu)";
          case MOON -> "☾ Ir à Lua (Céu Noturno)";
          case OCEAN -> "≈ Ir ao Reino Oceânico";
          case SUN -> "☀ Invocar Sol Dourado";

@@ -70,6 +70,9 @@ public class PantheonNetwork {
                         if (player.level().dimension() == EternityRealm.KEY) {
                            EternityRealm.leave(player);
                         }
+                        if (god == GodType.ODIN || god == GodType.LOKI) {
+                           com.pantheon.world.Bifrost.travel(player, true);
+                        }
                         player.displayClientMessage(
                            Component.literal("✦ Você agora é " + god.displayName + " — " + god.title + "!")
                               .withStyle(new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD}),

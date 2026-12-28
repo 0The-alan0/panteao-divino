@@ -24,6 +24,11 @@ public class GodRealmManager {
          SAVED_OVERWORLD_POS.put(player.getUUID(), player.blockPosition());
       }
 
+      if (god.domain == GodDomain.ASGARD || god == GodType.THOR) {
+         Bifrost.travel(player, true);
+         return;
+      }
+
       switch (god.domain) {
          case UNDERWORLD: {
             ServerLevel nether = player.server.getLevel(Level.NETHER);
@@ -53,7 +58,7 @@ public class GodRealmManager {
             overworld.setDayTime(6000L);
             player.teleportTo(overworld, (double)dest.getX() + 0.5, (double)dest.getY() + 1.5, (double)dest.getZ() + 0.5, 0.0F, 0.0F);
             overworld.playSound(null, dest, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.9F, 1.2F);
-            String realmName = god == GodType.ZEUS ? "Olimpo" : "Asgard";
+            String realmName = "Olimpo";
             player.displayClientMessage(
                Component.literal("⚡ Bem-vindo a " + realmName + ", Reino de " + god.displayName + "!")
                   .withStyle(new ChatFormatting[]{ChatFormatting.AQUA, ChatFormatting.BOLD}),
@@ -140,6 +145,10 @@ public class GodRealmManager {
    }
 
    public static void returnToOverworld(ServerPlayer player) {
+      if (player.level().dimension() == AsgardRealm.KEY) {
+         Bifrost.travel(player, false);
+         return;
+      }
       ServerLevel overworld = player.server.getLevel(Level.OVERWORLD);
       if (overworld != null) {
          BlockPos dest = SAVED_OVERWORLD_POS.getOrDefault(player.getUUID(), overworld.getSharedSpawnPos());

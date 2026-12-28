@@ -69,6 +69,7 @@ public class PantheonMod implements ModInitializer {
       ServerTickEvents.END_SERVER_TICK.register((EndTick)server -> {
          StructureBuilder.tick(server);
          com.pantheon.god.PowerFx.tick();
+         com.pantheon.world.Bifrost.tick(server);
          if (++this.buffTickCounter >= 80) {
             this.buffTickCounter = 0;
             PantheonSavedData data = PantheonSavedData.get(server);
@@ -90,6 +91,12 @@ public class PantheonMod implements ModInitializer {
          }
       });
       // Atalho para testar (so com cheats): /panteaonivel 20 poe todos os deuses nesse nivel.
+      CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
+         Commands.literal("panteaoasgard").requires(src -> src.hasPermission(2)).executes(ctx -> {
+            com.pantheon.world.AsgardRealm.ensure(ctx.getSource().getServer());
+            ctx.getSource().sendSuccess(() -> Component.literal("Asgard pronta"), false);
+            return 1;
+         })));
       CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
          Commands.literal("panteaonivel").requires(src -> src.hasPermission(2))
             .then(Commands.argument("nivel", IntegerArgumentType.integer(1, 20)).executes(ctx -> {
