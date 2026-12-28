@@ -1,0 +1,26 @@
+package com.pantheon.entity;
+
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.EntityType.Builder;
+
+public class ModEntities {
+   public static final EntityType<ServantEntity> SERVANT = (EntityType<ServantEntity>)Registry.register(
+      BuiltInRegistries.ENTITY_TYPE,
+      ResourceLocation.fromNamespaceAndPath("pantheon", "servant"),
+      Builder.of(ServantEntity::new, MobCategory.CREATURE).sized(0.6F, 1.95F).clientTrackingRange(12).build()
+   );
+   public static final EntityType<SeatEntity> SEAT = (EntityType<SeatEntity>)Registry.register(
+      BuiltInRegistries.ENTITY_TYPE,
+      ResourceLocation.fromNamespaceAndPath("pantheon", "seat"),
+      Builder.of(SeatEntity::new, MobCategory.MISC).sized(0.1F, 0.1F).clientTrackingRange(4).build()
+   );
+
+   public static void init() {
+      FabricDefaultAttributeRegistry.register(SERVANT, ServantEntity.createServantAttributes());
+   }
+}

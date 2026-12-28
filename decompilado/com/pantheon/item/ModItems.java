@@ -1,0 +1,158 @@
+package com.pantheon.item;
+
+import com.pantheon.block.ModBlocks;
+import com.pantheon.god.GodDomain;
+import com.pantheon.god.GodType;
+import java.util.EnumMap;
+import java.util.Map;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ArmorItem.Type;
+import net.minecraft.world.item.Item.Properties;
+
+public class ModItems {
+   public static final Item PANTHEON_TOME = register("pantheon_tome", new PantheonTomeItem(new Properties().stacksTo(1).rarity(Rarity.EPIC)));
+   public static final Item DIVINE_SCEPTER = register("divine_scepter", new DivineScepterItem(new Properties().stacksTo(1).rarity(Rarity.EPIC)));
+   public static final Item COMMAND_BANNER = register("command_banner", new CommandBannerItem(new Properties().stacksTo(1).rarity(Rarity.RARE)));
+   public static final Item ANUBIS_WEAPON = registerGodWeapon(GodType.ANUBIS, "anubis_weapon", 10, -2.1F, "Aplica Wither II e Cegueira");
+   public static final Item SETH_WEAPON = registerGodWeapon(GodType.SETH, "seth_weapon", 10, -2.2F, "Empurra forte e aplica Lentidão");
+   public static final Item KHONSHU_WEAPON = registerGodWeapon(GodType.KHONSHU, "khonshu_weapon", 10, -1.9F, "Cura ao acertar e revela inimigos");
+   public static final Item ARTEMIS_WEAPON = registerGodWeapon(GodType.ARTEMIS, "artemis_weapon", 9, -1.7F, "Ataque veloz + Velocidade");
+   public static final Item RA_WEAPON = registerGodWeapon(GodType.RA, "ra_weapon", 10, -2.1F, "Queima inimigos com fogo solar");
+   public static final Item APOLO_WEAPON = registerGodWeapon(GodType.APOLO, "apolo_weapon", 9, -2.0F, "Cura você e queima inimigos");
+   public static final Item POSEIDON_WEAPON = registerGodWeapon(GodType.POSEIDON, "poseidon_weapon", 11, -2.2F, "Empurrão marinho + raio na água/chuva");
+   public static final Item SOBEK_WEAPON = registerGodWeapon(GodType.SOBEK, "sobek_weapon", 11, -2.3F, "Empurrão brutal + Resistência");
+   public static final Item ZEUS_WEAPON = registerGodWeapon(GodType.ZEUS, "zeus_weapon", 11, -2.2F, "Invoca raio em cada golpe!");
+   public static final Item THOR_WEAPON = registerGodWeapon(GodType.THOR, "thor_weapon", 12, -2.4F, "Dano titânico + raio!");
+   public static final Item ODIN_WEAPON = registerGodWeapon(GodType.ODIN, "odin_weapon", 12, -2.2F, "Lança Gungnir: raio + Fraqueza");
+   public static final Item LOKI_WEAPON = registerGodWeapon(GodType.LOKI, "loki_weapon", 9, -1.7F, "Veneno + Cegueira + Invisibilidade!");
+   public static final Item HADES_WEAPON = registerGodWeapon(GodType.HADES, "hades_weapon", 11, -2.2F, "Wither II, fogo e dreno de vida");
+   public static final Item ARES_WEAPON = registerGodWeapon(GodType.ARES, "ares_weapon", 12, -2.2F, "Concede Força III ao atacar");
+   private static final Map<GodType, Item> WEAPONS = new EnumMap<>(GodType.class);
+   private static final Map<GodDomain, Item[]> ARMOR_SETS = new EnumMap<>(GodDomain.class);
+   public static CreativeModeTab PANTHEON_GROUP;
+
+   public static Item getWeaponForGod(GodType god) {
+      return WEAPONS.getOrDefault(god, ANUBIS_WEAPON);
+   }
+
+   public static boolean isGodWeapon(ItemStack stack) {
+      return stack.getItem() instanceof GodWeaponItem;
+   }
+
+   public static boolean isGodArmor(ItemStack stack) {
+      if (stack.getItem() instanceof ArmorItem ai) {
+         for (GodDomain d : GodDomain.values()) {
+            if (ai.getMaterial().equals(GodArmorMaterials.get(d))) {
+               return true;
+            }
+         }
+
+         return false;
+      } else {
+         return false;
+      }
+   }
+
+   public static Item[] getArmorSet(GodDomain domain) {
+      return ARMOR_SETS.get(domain);
+   }
+
+   public static void equipGodArmor(ServerPlayer player, GodType god) {
+      Item[] set = ARMOR_SETS.get(god.domain);
+      if (set != null) {
+         EquipmentSlot[] slots = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+         String[] pieceNames = new String[]{"Coroa de ", "Peitoral de ", "Calças de ", "Botas de "};
+
+         for (int i = 0; i < 4; i++) {
+            ItemStack stack = new ItemStack(set[i]);
+            stack.set(DataComponents.CUSTOM_NAME, Component.literal(pieceNames[i] + god.displayName));
+            ItemStack current = player.getItemBySlot(slots[i]);
+            if (!current.isEmpty() && !isGodArmor(current)) {
+               player.getInventory().add(current);
+            }
+
+            player.setItemSlot(slots[i], stack);
+         }
+      }
+   }
+
+   private static Item registerGodWeapon(GodType god, String name, int bonusDamage, float speed, String desc) {
+      return register(name, new GodWeaponItem(god, bonusDamage, speed, desc, new Properties().stacksTo(1).rarity(Rarity.EPIC)));
+   }
+
+   private static Item register(String name, Item item) {
+      return (Item)Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("pantheon", name), item);
+   }
+
+   public static void init() {
+      GodArmorMaterials.init();
+
+      for (GodDomain d : GodDomain.values()) {
+         Holder<ArmorMaterial> mat = GodArmorMaterials.get(d);
+         Item helm = register(d.id + "_helmet", new ArmorItem(mat, Type.HELMET, new Properties().stacksTo(1).rarity(Rarity.EPIC)));
+         Item chest = register(d.id + "_chestplate", new ArmorItem(mat, Type.CHESTPLATE, new Properties().stacksTo(1).rarity(Rarity.EPIC)));
+         Item legs = register(d.id + "_leggings", new ArmorItem(mat, Type.LEGGINGS, new Properties().stacksTo(1).rarity(Rarity.EPIC)));
+         Item boots = register(d.id + "_boots", new ArmorItem(mat, Type.BOOTS, new Properties().stacksTo(1).rarity(Rarity.EPIC)));
+         ARMOR_SETS.put(d, new Item[]{helm, chest, legs, boots});
+      }
+
+      PANTHEON_GROUP = (CreativeModeTab)Registry.register(
+         BuiltInRegistries.CREATIVE_MODE_TAB,
+         ResourceLocation.fromNamespaceAndPath("pantheon", "main"),
+         FabricItemGroup.builder()
+            .icon(() -> new ItemStack(DIVINE_SCEPTER))
+            .title(Component.translatable("itemGroup.pantheon.main"))
+            .displayItems((context, entries) -> {
+               entries.accept(PANTHEON_TOME);
+               entries.accept(DIVINE_SCEPTER);
+               entries.accept(COMMAND_BANNER);
+               entries.accept(ModBlocks.THRONE_SEAT);
+
+               for (GodType g : GodType.values()) {
+                  entries.accept(getWeaponForGod(g));
+               }
+
+               for (GodDomain dx : GodDomain.values()) {
+                  Item[] set = ARMOR_SETS.get(dx);
+                  if (set != null) {
+                     for (Item a : set) {
+                        entries.accept(a);
+                     }
+                  }
+               }
+            })
+            .build()
+      );
+   }
+
+   static {
+      WEAPONS.put(GodType.ANUBIS, ANUBIS_WEAPON);
+      WEAPONS.put(GodType.SETH, SETH_WEAPON);
+      WEAPONS.put(GodType.KHONSHU, KHONSHU_WEAPON);
+      WEAPONS.put(GodType.ARTEMIS, ARTEMIS_WEAPON);
+      WEAPONS.put(GodType.RA, RA_WEAPON);
+      WEAPONS.put(GodType.APOLO, APOLO_WEAPON);
+      WEAPONS.put(GodType.POSEIDON, POSEIDON_WEAPON);
+      WEAPONS.put(GodType.SOBEK, SOBEK_WEAPON);
+      WEAPONS.put(GodType.ZEUS, ZEUS_WEAPON);
+      WEAPONS.put(GodType.THOR, THOR_WEAPON);
+      WEAPONS.put(GodType.ODIN, ODIN_WEAPON);
+      WEAPONS.put(GodType.LOKI, LOKI_WEAPON);
+      WEAPONS.put(GodType.HADES, HADES_WEAPON);
+      WEAPONS.put(GodType.ARES, ARES_WEAPON);
+   }
+}

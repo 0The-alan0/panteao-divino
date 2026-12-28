@@ -1,0 +1,375 @@
+package com.pantheon.god;
+
+import com.pantheon.entity.ServantEntity;
+import com.pantheon.item.ModItems;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.AbstractArrow.Pickup;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+public class GodPowers {
+   private static final Map<UUID, Long> COOLDOWNS = new HashMap<>();
+
+   public static void tryCastActivePower(ServerPlayer player, GodType god) {
+      long now = player.level().getGameTime();
+      long readyAt = COOLDOWNS.getOrDefault(player.getUUID(), 0L);
+      if (now < readyAt) {
+         double secs = (double)(readyAt - now) / 20.0;
+         player.displayClientMessage(Component.literal(String.format("⏳ Poder recarregando: %.1fs", secs)).withStyle(ChatFormatting.YELLOW), true);
+      } else {
+         COOLDOWNS.put(player.getUUID(), now + (long)god.cooldownTicks);
+         castActivePower(player, god);
+      }
+   }
+
+   public static void applyPassiveBuffs(ServerPlayer player, GodType god) {
+      if (god != null) {
+         int dur = 280;
+         if (!player.getAbilities().mayfly) {
+            player.getAbilities().mayfly = true;
+            player.onUpdateAbilities();
+         }
+
+         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, 1, true, false));
+         player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, dur, 1, true, false));
+         switch (god) {
+            case ANUBIS:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 0, true, false));
+               break;
+            case SETH:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 1, true, false));
+               break;
+            case KHONSHU:
+               player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 360, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               break;
+            case ARTEMIS:
+               player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 360, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               break;
+            case RA:
+               player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 0, true, false));
+               break;
+            case APOLO:
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.GLOWING, dur, 0, true, false));
+               break;
+            case POSEIDON:
+               player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 360, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               break;
+            case SOBEK:
+               player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 0, true, false));
+               break;
+            case ZEUS:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 1, true, false));
+               break;
+            case THOR:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 2, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 0, true, false));
+               break;
+            case ODIN:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 2, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 360, 0, true, false));
+               break;
+            case LOKI:
+               player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.JUMP, dur, 1, true, false));
+               break;
+            case HADES:
+               player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 360, 0, true, false));
+               break;
+            case ARES:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 2, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 1, true, false));
+         }
+      }
+   }
+
+   public static void castActivePower(ServerPlayer player, GodType god) {
+      ServerLevel world = player.serverLevel();
+      Vec3 origin = player.position();
+      Vec3 look = player.getViewVector(1.0F);
+      Vec3 targetCenter = origin.add(look.scale(6.5));
+      AABB area = new AABB(targetCenter.x - 9.0, targetCenter.y - 5.0, targetCenter.z - 9.0, targetCenter.x + 9.0, targetCenter.y + 6.0, targetCenter.z + 9.0);
+      List<LivingEntity> targets = world.getEntitiesOfClass(
+         LivingEntity.class, area, e -> e != player && (!(e instanceof ServantEntity s) || !player.getUUID().equals(s.getOwnerUuid()) || s.isEnemy())
+      );
+      switch (god) {
+         case ANUBIS:
+            world.sendParticles(ParticleTypes.SOUL, targetCenter.x, targetCenter.y + 1.0, targetCenter.z, 70, 4.0, 1.5, 4.0, 0.08);
+            world.sendParticles(ParticleTypes.LARGE_SMOKE, targetCenter.x, targetCenter.y + 0.5, targetCenter.z, 55, 4.0, 1.0, 4.0, 0.04);
+            world.playSound(null, player.blockPosition(), SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 1.2F, 0.6F);
+
+            for (LivingEntity t : targets) {
+               t.hurt(world.damageSources().magic(), 20.0F);
+               t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 120, 0));
+               t.addEffect(new MobEffectInstance(MobEffects.WITHER, 140, 1));
+               pushOut(origin, t, 1.5, 0.55);
+            }
+
+            player.displayClientMessage(Component.literal("✦ Anúbis lançou o Julgamento de Areia!").withStyle(ChatFormatting.GOLD), true);
+            break;
+         case SETH:
+            world.sendParticles(ParticleTypes.CLOUD, origin.x, origin.y + 1.0, origin.z, 80, 5.0, 1.5, 5.0, 0.14);
+            world.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.2F, 1.1F);
+
+            for (LivingEntity t : targets) {
+               t.hurt(world.damageSources().magic(), 18.0F);
+               pushOut(origin, t, 2.2, 0.8);
+            }
+
+            player.displayClientMessage(Component.literal("✦ Seth invocou o Vendaval Árido!").withStyle(ChatFormatting.YELLOW), true);
+            break;
+         case KHONSHU:
+            world.sendParticles(ParticleTypes.END_ROD, targetCenter.x, targetCenter.y + 1.2, targetCenter.z, 85, 4.5, 1.5, 4.5, 0.14);
+            world.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.3F, 1.4F);
+            player.heal(12.0F);
+
+            for (LivingEntity t : targets) {
+               t.hurt(world.damageSources().magic(), 22.0F);
+               t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0));
+            }
+
+            player.displayClientMessage(Component.literal("☾ Khonshu cortou os céus com Lâminas Lunares!").withStyle(ChatFormatting.AQUA), true);
+            break;
+         case ARTEMIS:
+            world.playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.2F, 1.3F);
+
+            for (int i = -3; i <= 3; i++) {
+               Arrow arrow = new Arrow(world, player, new ItemStack(Items.ARROW), null);
+               arrow.pickup = Pickup.CREATIVE_ONLY;
+               arrow.shootFromRotation(player, player.getXRot() - 1.0F, player.getYRot() + (float)i * 6.0F, 0.0F, 3.2F, 0.6F);
+               arrow.setBaseDamage(12.0);
+               world.addFreshEntity(arrow);
+            }
+
+            world.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getEyeY(), player.getZ(), 28, 1.0, 0.4, 1.0, 0.05);
+            player.displayClientMessage(Component.literal("☾ Ártemis disparou Chuva de Flechas de Prata!").withStyle(ChatFormatting.WHITE), true);
+            break;
+         case RA:
+            world.sendParticles(ParticleTypes.FLAME, targetCenter.x, targetCenter.y + 1.0, targetCenter.z, 90, 4.5, 1.8, 4.5, 0.12);
+            world.sendParticles(ParticleTypes.LAVA, targetCenter.x, targetCenter.y + 0.5, targetCenter.z, 30, 3.0, 1.0, 3.0, 0.06);
+            world.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.3F, 0.7F);
+
+            for (LivingEntity t : targets) {
+               t.hurt(world.damageSources().inFire(), 22.0F);
+               t.igniteForSeconds(8.0F);
+            }
+
+            player.displayClientMessage(Component.literal("☀ Rá liberou o Raio Solar!").withStyle(ChatFormatting.GOLD), true);
+            break;
+         case APOLO:
+            world.sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY() + 1.0, player.getZ(), 70, 5.0, 1.5, 5.0, 0.1);
+            world.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.3F, 1.1F);
+            player.heal(20.0F);
+            player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 2));
+            AABB allyBox = player.getBoundingBox().inflate(18.0);
+
+            for (ServantEntity ally : world.getEntitiesOfClass(ServantEntity.class, allyBox, s -> !s.isEnemy() && player.getUUID().equals(s.getOwnerUuid()))) {
+               ally.heal(30.0F);
+               ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 240, 2));
+            }
+
+            player.displayClientMessage(Component.literal("☀ Apolo abençoou você e seu exército!").withStyle(ChatFormatting.YELLOW), true);
+            break;
+         case POSEIDON:
+            world.sendParticles(ParticleTypes.SPLASH, targetCenter.x, targetCenter.y + 1.0, targetCenter.z, 120, 5.0, 2.0, 5.0, 0.25);
+            world.sendParticles(ParticleTypes.BUBBLE_POP, targetCenter.x, targetCenter.y + 1.0, targetCenter.z, 60, 4.0, 2.0, 4.0, 0.15);
+            world.playSound(null, player.blockPosition(), (SoundEvent)SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 1.2F, 1.0F);
+
+            for (LivingEntity t : targets) {
+               t.hurt(world.damageSources().magic(), 22.0F);
+               pushOut(origin, t, 2.0, 0.65);
+            }
+
+            int n = 0;
+
+            for (LivingEntity t : targets) {
+               if (n++ >= 3) {
+                  break;
+               }
+
+               spawnLightning(world, t.blockPosition());
+            }
+
+            player.displayClientMessage(Component.literal("≈ Poseidon invocou um Maremoto Abissal!").withStyle(ChatFormatting.DARK_AQUA), true);
+            break;
+         case SOBEK:
+            world.sendParticles(ParticleTypes.SPLASH, origin.x, origin.y + 1.0, origin.z, 80, 4.0, 1.2, 4.0, 0.22);
+            world.playSound(null, player.blockPosition(), SoundEvents.DOLPHIN_SPLASH, SoundSource.PLAYERS, 1.3F, 0.8F);
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 240, 2));
+            player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 240, 1));
+
+            for (LivingEntity t : targets) {
+               t.hurt(world.damageSources().magic(), 20.0F);
+               pushOut(origin, t, 1.9, 0.5);
+            }
+
+            player.displayClientMessage(Component.literal("≈ Sobek liberou a Fúria do Rio!").withStyle(ChatFormatting.AQUA), true);
+            break;
+         case ZEUS:
+            int strikes = 0;
+
+            for (LivingEntity t : targets) {
+               if (strikes++ >= 6) {
+                  break;
+               }
+
+               spawnLightning(world, t.blockPosition());
+               t.hurt(world.damageSources().lightningBolt(), 20.0F);
+            }
+
+            if (strikes == 0) {
+               spawnLightning(world, BlockPos.containing(targetCenter));
+            }
+
+            player.displayClientMessage(Component.literal("⚡ Zeus lançou o Julgamento do Olimpo!").withStyle(ChatFormatting.AQUA), true);
+            break;
+         case THOR:
+            Vec3 launch = look.scale(2.1);
+            player.setDeltaMovement(launch.x, Math.max(0.35, launch.y + 0.2), launch.z);
+            player.hurtMarked = true;
+            spawnLightning(world, BlockPos.containing(targetCenter));
+            world.sendParticles(ParticleTypes.ELECTRIC_SPARK, targetCenter.x, targetCenter.y + 1.0, targetCenter.z, 90, 4.0, 2.0, 4.0, 0.25);
+            world.playSound(null, player.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.2F, 0.9F);
+
+            for (LivingEntity t : targets) {
+               t.hurt(world.damageSources().lightningBolt(), 24.0F);
+               pushOut(origin, t, 2.0, 0.65);
+            }
+
+            player.displayClientMessage(Component.literal("⚡ Thor disparou com o Mjölnir!").withStyle(ChatFormatting.BLUE), true);
+            break;
+         case ODIN:
+            player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 2));
+            int strikes = 0;
+
+            for (LivingEntity t : targets) {
+               if (strikes++ >= 5) {
+                  break;
+               }
+
+               spawnLightning(world, t.blockPosition());
+               t.hurt(world.damageSources().magic(), 22.0F);
+               t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160, 1));
+            }
+
+            world.sendParticles(ParticleTypes.END_ROD, origin.x, origin.y + 1.2, origin.z, 60, 4.0, 1.5, 4.0, 0.12);
+            world.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.8F, 1.2F);
+            player.displayClientMessage(Component.literal("⚡ Odin liberou a Ira de Asgard!").withStyle(ChatFormatting.GOLD), true);
+            break;
+         case LOKI:
+            world.sendParticles(ParticleTypes.WITCH, origin.x, origin.y + 1.0, origin.z, 70, 3.0, 1.5, 3.0, 0.1);
+            world.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.1F, 1.2F);
+            player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 160, 0, false, false));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 2, false, false));
+
+            for (LivingEntity t : targets) {
+               t.hurt(world.damageSources().magic(), 18.0F);
+               t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 120, 0));
+               t.addEffect(new MobEffectInstance(MobEffects.POISON, 140, 1));
+            }
+
+            Vec3 blink = origin.add(look.scale(5.0));
+            player.teleportTo(blink.x, Math.max(origin.y, blink.y), blink.z);
+            player.displayClientMessage(Component.literal("✦ Loki lançou uma Ilusão Sombria!").withStyle(ChatFormatting.GREEN), true);
+            break;
+         case HADES:
+            world.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, targetCenter.x, targetCenter.y + 1.0, targetCenter.z, 100, 4.5, 1.8, 4.5, 0.12);
+            world.playSound(null, player.blockPosition(), SoundEvents.GHAST_SCREAM, SoundSource.PLAYERS, 0.8F, 0.6F);
+            float healed = 0.0F;
+
+            for (LivingEntity t : targets) {
+               t.hurt(world.damageSources().magic(), 22.0F);
+               t.addEffect(new MobEffectInstance(MobEffects.WITHER, 160, 1));
+               t.igniteForSeconds(6.0F);
+               healed += 3.0F;
+            }
+
+            if (healed > 0.0F) {
+               player.heal(Math.min(18.0F, healed));
+            }
+
+            player.displayClientMessage(Component.literal("☠ Hades liberou as Chamas das Almas!").withStyle(ChatFormatting.DARK_RED), true);
+            break;
+         case ARES:
+            world.sendParticles(ParticleTypes.ANGRY_VILLAGER, player.getX(), player.getY() + 1.5, player.getZ(), 35, 3.0, 1.5, 3.0, 0.06);
+            world.playSound(null, player.blockPosition(), (SoundEvent)SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 1.2F, 1.0F);
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300, 3));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 1));
+            player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 2));
+            AABB allyBox = player.getBoundingBox().inflate(24.0);
+
+            for (ServantEntity ally : world.getEntitiesOfClass(ServantEntity.class, allyBox, s -> !s.isEnemy() && player.getUUID().equals(s.getOwnerUuid()))) {
+               ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300, 2));
+               ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 300, 1));
+               ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 1));
+            }
+
+            player.displayClientMessage(Component.literal("⚔ Ares soltou o Grito de Guerra! Exército imparável!").withStyle(ChatFormatting.RED), true);
+      }
+
+      player.getCooldowns().addCooldown(ModItems.DIVINE_SCEPTER, god.cooldownTicks);
+   }
+
+   private static void pushOut(Vec3 origin, LivingEntity target, double horiz, double vert) {
+      Vec3 diff = target.position().subtract(origin);
+      if (diff.lengthSqr() < 0.01) {
+         diff = new Vec3(1.0, 0.0, 0.0);
+      }
+
+      Vec3 push = diff.normalize().scale(horiz);
+      target.push(push.x, vert, push.z);
+      target.hurtMarked = true;
+   }
+
+   private static void spawnLightning(ServerLevel world, BlockPos pos) {
+      LightningBolt bolt = (LightningBolt)EntityType.LIGHTNING_BOLT.create(world);
+      if (bolt != null) {
+         bolt.moveTo((double)pos.getX() + 0.5, (double)pos.getY(), (double)pos.getZ() + 0.5);
+         bolt.setVisualOnly(true);
+         world.addFreshEntity(bolt);
+      }
+   }
+}

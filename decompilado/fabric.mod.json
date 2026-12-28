@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "pantheon",
+  "version": "1.0.0",
+  "name": "Panteão Divino",
+  "description": "Torne-se um deus (Anúbis, Khonshu, Rá, Poseidon, Zeus, Hades e mais), invoque servos, construa tronos gigantes e castelos, e comande seu exército para conquistar outros reinos!",
+  "authors": [
+    "Antigravity"
+  ],
+  "license": "MIT",
+  "icon": "assets/pantheon/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.pantheon.PantheonMod"
+    ],
+    "client": [
+      "com.pantheon.client.PantheonClientMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": "\u003e\u003d0.16.0",
+    "minecraft": "~1.21.1",
+    "java": "\u003e\u003d21",
+    "fabric-api": "*"
+  }
+}

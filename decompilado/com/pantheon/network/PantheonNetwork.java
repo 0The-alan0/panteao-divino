@@ -1,0 +1,206 @@
+package com.pantheon.network;
+
+import com.pantheon.data.PantheonSavedData;
+import com.pantheon.entity.ServantOrder;
+import com.pantheon.god.GodPowers;
+import com.pantheon.god.GodType;
+import com.pantheon.item.ModItems;
+import com.pantheon.world.GodRealmManager;
+import com.pantheon.world.KingdomManager;
+import com.pantheon.world.StructureBuilder;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+public class PantheonNetwork {
+   public static void registerPayloads() {
+      PayloadTypeRegistry.playC2S().register(PantheonNetwork.SelectGodPayload.ID, PantheonNetwork.SelectGodPayload.CODEC);
+      PayloadTypeRegistry.playC2S().register(PantheonNetwork.CommandActionPayload.ID, PantheonNetwork.CommandActionPayload.CODEC);
+      PayloadTypeRegistry.playS2C().register(PantheonNetwork.OpenScreenPayload.ID, PantheonNetwork.OpenScreenPayload.CODEC);
+   }
+
+   public static void registerServerReceivers() {
+      ServerPlayNetworking.registerGlobalReceiver(
+         PantheonNetwork.SelectGodPayload.ID,
+         (payload, context) -> {
+            ServerPlayer player = context.player();
+            context.server()
+               .execute(
+                  () -> {
+                     GodType god = GodType.fromId(payload.godId());
+                     if (god != null) {
+                        if (!player.isCreative()) {
+                           Inventory inv = player.getInventory();
+                           int tomeSlot = -1;
+
+                           for (int i = 0; i < inv.getContainerSize(); i++) {
+                              if (inv.getItem(i).is(ModItems.PANTHEON_TOME)) {
+                                 tomeSlot = i;
+                                 break;
+                              }
+                           }
+
+                           if (tomeSlot == -1) {
+                              player.displayClientMessage(
+                                 Component.literal("✦ Você precisa de um Tomo do Panteão para trocar de deus! (No criativo está na aba Panteão Divino)")
+                                    .withStyle(ChatFormatting.RED),
+                                 false
+                              );
+                              return;
+                           }
+
+                           inv.getItem(tomeSlot).shrink(1);
+                        }
+
+                        KingdomManager.dismissServants(player);
+                        Inventory inv = player.getInventory();
+
+                        for (int ix = 0; ix < inv.getContainerSize(); ix++) {
+                           if (ModItems.isGodWeapon(inv.getItem(ix))) {
+                              inv.setItem(ix, ItemStack.EMPTY);
+                           }
+                        }
+
+                        ItemStack newWeapon = new ItemStack(ModItems.getWeaponForGod(god));
+                        if (!inv.add(newWeapon)) {
+                           player.drop(newWeapon, false);
+                        }
+
+                        ModItems.equipGodArmor(player, god);
+                        PantheonSavedData data = PantheonSavedData.get(context.server());
+                        data.setPlayerGod(player.getUUID(), god);
+                        GodPowers.applyPassiveBuffs(player, god);
+                        player.displayClientMessage(
+                           Component.literal("✦ Você agora é " + god.displayName + " — " + god.title + "!")
+                              .withStyle(new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD}),
+                           false
+                        );
+                        player.displayClientMessage(
+                           Component.literal("  Seus antigos servos desapareceram. Você recebeu sua Armadura Divina, Voo e ")
+                              .withStyle(ChatFormatting.YELLOW)
+                              .append(newWeapon.getHoverName()),
+                           false
+                        );
+                        player.displayClientMessage(
+                           Component.literal("  Aperte [X] para usar seu poder especial! Aperte [H] para ordens, Trono, Castelo, Guerra e Reino!")
+                              .withStyle(ChatFormatting.AQUA),
+                           false
+                        );
+                     }
+                  }
+               );
+         }
+      );
+      ServerPlayNetworking.registerGlobalReceiver(PantheonNetwork.CommandActionPayload.ID, (payload, context) -> {
+         ServerPlayer player = context.player();
+         context.server().execute(() -> handleCommandAction(player, payload.action()));
+      });
+   }
+
+   public static void openGodScreen(ServerPlayer player) {
+      PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
+      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("gods", pd.god.id, pd.kingdomsConquered));
+   }
+
+   public static void openCommandScreen(ServerPlayer player) {
+      PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
+      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("commands", pd.god.id, pd.kingdomsConquered));
+   }
+
+   public static void handleCommandAction(ServerPlayer player, String action) {
+      PantheonSavedData data = PantheonSavedData.get(player.server);
+      PantheonSavedData.PlayerData pd = data.getOrCreate(player.getUUID());
+      GodType god = pd.god;
+      switch (action) {
+         case "cast_power":
+            if (!pd.hasChosenGod && !player.isCreative()) {
+               player.displayClientMessage(Component.literal("✦ Escolha um deus primeiro com o Tomo do Panteão!").withStyle(ChatFormatting.YELLOW), true);
+               return;
+            }
+
+            GodPowers.tryCastActivePower(player, god);
+            break;
+         case "summon_3":
+            KingdomManager.summonServants(player, god, 3);
+            break;
+         case "build_throne":
+            StructureBuilder.startThroneBuild(player, god);
+            break;
+         case "build_castle":
+            StructureBuilder.startCastleBuild(player, god);
+            break;
+         case "attack_kingdom":
+            KingdomManager.launchKingdomAttack(player, god);
+            break;
+         case "tp_battle":
+            KingdomManager.teleportToEnemyKingdom(player);
+            break;
+         case "go_realm":
+            GodRealmManager.teleportToGodRealm(player, god);
+            break;
+         case "go_overworld":
+            GodRealmManager.returnToOverworld(player);
+            break;
+         case "order_follow":
+            KingdomManager.setAllServantsOrder(player, ServantOrder.FOLLOW, null);
+            break;
+         case "order_guard":
+            KingdomManager.setAllServantsOrder(player, ServantOrder.GUARD, player.blockPosition());
+            break;
+         case "order_gather":
+            KingdomManager.setAllServantsOrder(player, ServantOrder.GATHER, player.blockPosition());
+            break;
+         case "dismiss":
+            KingdomManager.dismissServants(player);
+      }
+   }
+
+   public static record CommandActionPayload(String action) implements CustomPacketPayload {
+      public static final Type<PantheonNetwork.CommandActionPayload> ID = new Type(ResourceLocation.fromNamespaceAndPath("pantheon", "command_action"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, PantheonNetwork.CommandActionPayload> CODEC = StreamCodec.composite(
+         ByteBufCodecs.STRING_UTF8, PantheonNetwork.CommandActionPayload::action, PantheonNetwork.CommandActionPayload::new
+      );
+
+      public Type<? extends CustomPacketPayload> type() {
+         return ID;
+      }
+   }
+
+   public static record OpenScreenPayload(String screenName, String currentGodId, int conquered) implements CustomPacketPayload {
+      public static final Type<PantheonNetwork.OpenScreenPayload> ID = new Type(ResourceLocation.fromNamespaceAndPath("pantheon", "open_screen"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, PantheonNetwork.OpenScreenPayload> CODEC = StreamCodec.composite(
+         ByteBufCodecs.STRING_UTF8,
+         PantheonNetwork.OpenScreenPayload::screenName,
+         ByteBufCodecs.STRING_UTF8,
+         PantheonNetwork.OpenScreenPayload::currentGodId,
+         ByteBufCodecs.INT,
+         PantheonNetwork.OpenScreenPayload::conquered,
+         PantheonNetwork.OpenScreenPayload::new
+      );
+
+      public Type<? extends CustomPacketPayload> type() {
+         return ID;
+      }
+   }
+
+   public static record SelectGodPayload(String godId) implements CustomPacketPayload {
+      public static final Type<PantheonNetwork.SelectGodPayload> ID = new Type(ResourceLocation.fromNamespaceAndPath("pantheon", "select_god"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, PantheonNetwork.SelectGodPayload> CODEC = StreamCodec.composite(
+         ByteBufCodecs.STRING_UTF8, PantheonNetwork.SelectGodPayload::godId, PantheonNetwork.SelectGodPayload::new
+      );
+
+      public Type<? extends CustomPacketPayload> type() {
+         return ID;
+      }
+   }
+}
