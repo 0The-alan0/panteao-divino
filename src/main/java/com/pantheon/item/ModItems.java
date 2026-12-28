@@ -1,5 +1,7 @@
 package com.pantheon.item;
 
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
 import com.pantheon.block.ModBlocks;
 import com.pantheon.god.GodDomain;
 import com.pantheon.god.GodType;
@@ -41,8 +43,11 @@ public class ModItems {
    public static final Item LOKI_WEAPON = registerGodWeapon(GodType.LOKI, "loki_weapon", 9, -1.7F, "Veneno + Cegueira + Invisibilidade!");
    public static final Item HADES_WEAPON = registerGodWeapon(GodType.HADES, "hades_weapon", 11, -2.2F, "Wither II, fogo e dreno de vida");
    public static final Item ARES_WEAPON = registerGodWeapon(GodType.ARES, "ares_weapon", 12, -2.2F, "Concede Força III ao atacar");
+   public static final Item ETERNITY_WEAPON = registerGodWeapon(GodType.ETERNITY, "eternity_weapon", 16, -2.0F, "O poder de todo o universo");
    private static final Map<GodType, Item> WEAPONS = new EnumMap<>(GodType.class);
-   private static final Map<GodDomain, Item[]> ARMOR_SETS = new EnumMap<>(GodDomain.class);
+   private static final Map<GodType, Item[]> ARMOR_SETS = new EnumMap<>(GodType.class);
+   private static final Map<GodType, Item[]> CAPTAIN_SETS = new EnumMap<>(GodType.class);
+   private static final Map<GodType, Item> CAPTAIN_WEAPONS = new EnumMap<>(GodType.class);
    public static CreativeModeTab PANTHEON_GROUP;
 
    public static Item getWeaponForGod(GodType god) {
@@ -54,40 +59,47 @@ public class ModItems {
    }
 
    public static boolean isGodArmor(ItemStack stack) {
-      if (stack.getItem() instanceof ArmorItem ai) {
-         for (GodDomain d : GodDomain.values()) {
-            if (ai.getMaterial().equals(GodArmorMaterials.get(d))) {
+      for (Item[] set : ARMOR_SETS.values()) {
+         for (Item item : set) {
+            if (stack.is(item)) {
                return true;
             }
          }
-
-         return false;
-      } else {
-         return false;
       }
+      return false;
    }
 
-   public static Item[] getArmorSet(GodDomain domain) {
-      return ARMOR_SETS.get(domain);
+   public static Item[] getArmorSet(GodType god) {
+      return ARMOR_SETS.get(god);
+   }
+
+   public static Item[] getCaptainArmor(GodType god) {
+      return CAPTAIN_SETS.get(god);
+   }
+
+   public static Item getCaptainWeapon(GodType god) {
+      return CAPTAIN_WEAPONS.get(god);
    }
 
    public static void equipGodArmor(ServerPlayer player, GodType god) {
-      Item[] set = ARMOR_SETS.get(god.domain);
-      if (set != null) {
-         EquipmentSlot[] slots = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-         String[] pieceNames = new String[]{"Coroa de ", "Peitoral de ", "Calças de ", "Botas de "};
-
-         for (int i = 0; i < 4; i++) {
-            ItemStack stack = new ItemStack(set[i]);
-            stack.set(DataComponents.CUSTOM_NAME, Component.literal(pieceNames[i] + god.displayName));
-            ItemStack current = player.getItemBySlot(slots[i]);
-            if (!current.isEmpty() && !isGodArmor(current)) {
-               player.getInventory().add(current);
-            }
-
-            player.setItemSlot(slots[i], stack);
+      Item[] set = ARMOR_SETS.get(god);
+      EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+      for (int i = 0; i < 4; i++) {
+         ItemStack current = player.getItemBySlot(slots[i]);
+         if (!current.isEmpty() && !isGodArmor(current)) {
+            player.getInventory().add(current);
          }
+         player.setItemSlot(slots[i], new ItemStack(set[i]));
       }
+   }
+
+   private static Item[] armorSet(String prefix, Holder<ArmorMaterial> mat) {
+      return new Item[]{
+         register(prefix + "_helmet", new ArmorItem(mat, Type.HELMET, new Properties().stacksTo(1).rarity(Rarity.EPIC))),
+         register(prefix + "_chestplate", new ArmorItem(mat, Type.CHESTPLATE, new Properties().stacksTo(1).rarity(Rarity.EPIC))),
+         register(prefix + "_leggings", new ArmorItem(mat, Type.LEGGINGS, new Properties().stacksTo(1).rarity(Rarity.EPIC))),
+         register(prefix + "_boots", new ArmorItem(mat, Type.BOOTS, new Properties().stacksTo(1).rarity(Rarity.EPIC)))
+      };
    }
 
    private static Item registerGodWeapon(GodType god, String name, int bonusDamage, float speed, String desc) {
@@ -101,13 +113,11 @@ public class ModItems {
    public static void init() {
       GodArmorMaterials.init();
 
-      for (GodDomain d : GodDomain.values()) {
-         Holder<ArmorMaterial> mat = GodArmorMaterials.get(d);
-         Item helm = register(d.id + "_helmet", new ArmorItem(mat, Type.HELMET, new Properties().stacksTo(1).rarity(Rarity.EPIC)));
-         Item chest = register(d.id + "_chestplate", new ArmorItem(mat, Type.CHESTPLATE, new Properties().stacksTo(1).rarity(Rarity.EPIC)));
-         Item legs = register(d.id + "_leggings", new ArmorItem(mat, Type.LEGGINGS, new Properties().stacksTo(1).rarity(Rarity.EPIC)));
-         Item boots = register(d.id + "_boots", new ArmorItem(mat, Type.BOOTS, new Properties().stacksTo(1).rarity(Rarity.EPIC)));
-         ARMOR_SETS.put(d, new Item[]{helm, chest, legs, boots});
+      for (GodType g : GodType.values()) {
+         ARMOR_SETS.put(g, armorSet(g.id, GodArmorMaterials.get(g)));
+         CAPTAIN_SETS.put(g, armorSet("captain_" + g.id, GodArmorMaterials.getCaptain(g)));
+         CAPTAIN_WEAPONS.put(g, register("captain_" + g.id + "_weapon",
+            new SwordItem(Tiers.NETHERITE, new Properties().stacksTo(1).rarity(Rarity.RARE).attributes(SwordItem.createAttributes(Tiers.NETHERITE, 6, -2.4F)))));
       }
 
       PANTHEON_GROUP = (CreativeModeTab)Registry.register(
@@ -126,12 +136,13 @@ public class ModItems {
                   entries.accept(getWeaponForGod(g));
                }
 
-               for (GodDomain dx : GodDomain.values()) {
-                  Item[] set = ARMOR_SETS.get(dx);
-                  if (set != null) {
-                     for (Item a : set) {
-                        entries.accept(a);
-                     }
+               for (GodType g : GodType.values()) {
+                  for (Item piece : ARMOR_SETS.get(g)) {
+                     entries.accept(piece);
+                  }
+                  entries.accept(CAPTAIN_WEAPONS.get(g));
+                  for (Item piece : CAPTAIN_SETS.get(g)) {
+                     entries.accept(piece);
                   }
                }
             })
@@ -154,5 +165,6 @@ public class ModItems {
       WEAPONS.put(GodType.LOKI, LOKI_WEAPON);
       WEAPONS.put(GodType.HADES, HADES_WEAPON);
       WEAPONS.put(GodType.ARES, ARES_WEAPON);
+      WEAPONS.put(GodType.ETERNITY, ETERNITY_WEAPON);
    }
 }

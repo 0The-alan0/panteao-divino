@@ -26,7 +26,14 @@ public class ModEntities {
       Builder.<ThrownWeaponEntity>of(ThrownWeaponEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(2).build()
    );
 
+   public static final EntityType<EternityEntity> ETERNITY = Registry.register(
+      BuiltInRegistries.ENTITY_TYPE,
+      ResourceLocation.fromNamespaceAndPath("pantheon", "eternity"),
+      Builder.<EternityEntity>of(EternityEntity::new, MobCategory.MISC).sized(5.0F, 14.0F).clientTrackingRange(10).build()
+   );
+
    public static void init() {
+      FabricDefaultAttributeRegistry.register(ETERNITY, EternityEntity.attributes());
       FabricDefaultAttributeRegistry.register(SERVANT, ServantEntity.createServantAttributes());
    }
 }

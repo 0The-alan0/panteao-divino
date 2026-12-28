@@ -18,7 +18,7 @@ public enum GodDomain {
       Blocks.CHISELED_SANDSTONE,
       Blocks.GOLD_BLOCK,
       Blocks.LAPIS_BLOCK,
-      Blocks.GLOWSTONE,
+      Blocks.SOUL_LANTERN,
       Blocks.SMOOTH_SANDSTONE_STAIRS,
       Blocks.SMOOTH_SANDSTONE_SLAB,
       Blocks.ORANGE_CARPET,
@@ -52,7 +52,7 @@ public enum GodDomain {
       Blocks.SMOOTH_RED_SANDSTONE,
       Blocks.GOLD_BLOCK,
       Blocks.QUARTZ_PILLAR,
-      Blocks.GLOWSTONE,
+      Blocks.SOUL_LANTERN,
       Blocks.RED_SANDSTONE_STAIRS,
       Blocks.RED_SANDSTONE_SLAB,
       Blocks.YELLOW_CARPET,
@@ -69,7 +69,7 @@ public enum GodDomain {
       Blocks.PRISMARINE_BRICKS,
       Blocks.DARK_PRISMARINE,
       Blocks.QUARTZ_BLOCK,
-      Blocks.SEA_LANTERN,
+      Blocks.SOUL_LANTERN,
       Blocks.PRISMARINE_BRICK_STAIRS,
       Blocks.PRISMARINE_BRICK_SLAB,
       Blocks.CYAN_CARPET,
@@ -86,7 +86,7 @@ public enum GodDomain {
       Blocks.QUARTZ_BLOCK,
       Blocks.GOLD_BLOCK,
       Blocks.LIGHT_BLUE_TERRACOTTA,
-      Blocks.LANTERN,
+      Blocks.SOUL_LANTERN,
       Blocks.QUARTZ_STAIRS,
       Blocks.QUARTZ_SLAB,
       Blocks.LIGHT_BLUE_CARPET,
@@ -110,6 +110,16 @@ public enum GodDomain {
       Blocks.BASALT,
       Items.NETHERITE_SWORD,
       Items.NETHER_BRICK
+   ),
+   ASGARD(
+      "asgard", "Asgard", -10496, -14145496,
+      Blocks.STRIPPED_SPRUCE_WOOD, Blocks.DARK_OAK_PLANKS, Blocks.GOLD_BLOCK, Blocks.EMERALD_BLOCK, Blocks.SOUL_LANTERN, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.GREEN_CARPET, Blocks.STRIPPED_DARK_OAK_LOG,
+      Items.IRON_SWORD, Items.IRON_NUGGET
+   ),
+   COSMIC(
+      "cosmic", "Cosmos", -4149249, -15728604,
+      Blocks.BLACK_CONCRETE, Blocks.CRYING_OBSIDIAN, Blocks.AMETHYST_BLOCK, Blocks.SEA_LANTERN, Blocks.SOUL_LANTERN, Blocks.PURPUR_STAIRS, Blocks.PURPUR_SLAB, Blocks.PURPLE_CARPET, Blocks.PURPUR_PILLAR,
+      Items.NETHERITE_SWORD, Items.AMETHYST_SHARD
    );
 
    public final String id;
@@ -174,6 +184,8 @@ public enum GodDomain {
          case OCEAN -> ParticleTypes.BUBBLE_POP;
          case SKY -> ParticleTypes.ELECTRIC_SPARK;
          case UNDERWORLD -> ParticleTypes.SOUL_FIRE_FLAME;
+         case ASGARD -> ParticleTypes.HAPPY_VILLAGER;
+         case COSMIC -> ParticleTypes.END_ROD;
       };
    }
 

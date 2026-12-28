@@ -26,7 +26,8 @@ public class GodSelectionScreen extends Screen {
       this.clearWidgets();
       int cx = this.width / 2;
       int startY = 44;
-      GodDomain[] domains = GodDomain.values();
+      GodDomain[] domains = java.util.Arrays.stream(GodDomain.values())
+         .filter(x -> x != GodDomain.COSMIC || PantheonClientMod.eternityUnlocked()).toArray(GodDomain[]::new);
 
       for (int i = 0; i < domains.length; i++) {
          GodDomain d = domains[i];
@@ -49,7 +50,7 @@ public class GodSelectionScreen extends Screen {
          GodType g = gods.get(i);
          int col = i % 2;
          int row = i / 2;
-         String label = (g == this.selectedGod ? "★ " : "") + g.displayName;
+         String label = (g == this.selectedGod ? "★ " : "") + g.displayName + " (" + PantheonClientMod.levelOf(g) + ")";
          this.addRenderableWidget(Button.builder(Component.literal(label), btn -> {
             this.selectedGod = g;
             this.init();
@@ -61,12 +62,12 @@ public class GodSelectionScreen extends Screen {
          PantheonClientMod.setLastKnownGod(this.selectedGod);
          ClientPlayNetworking.send(new PantheonNetwork.SelectGodPayload(this.selectedGod.id));
          this.onClose();
-      }).bounds(cx - 60, startY + infoOffset + 86, 178, 22).build());
+      }).bounds(cx - 60, startY + infoOffset + 90, 178, 22).build());
       this.addRenderableWidget(Button.builder(Component.literal("Ordens [H]"), btn -> {
          if (this.minecraft != null) {
             this.minecraft.setScreen(new CommandMenuScreen(this.selectedGod, this.conquered));
          }
-      }).bounds(cx + 124, startY + infoOffset + 86, 70, 22).build());
+      }).bounds(cx + 124, startY + infoOffset + 90, 70, 22).build());
    }
 
    public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {

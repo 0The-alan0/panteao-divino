@@ -45,14 +45,28 @@ public class GodPowers {
    public static void applyPassiveBuffs(ServerPlayer player, GodType god) {
       if (god != null) {
          int dur = 280;
-         if (!player.getAbilities().mayfly) {
-            player.getAbilities().mayfly = true;
+         boolean flies = god == GodType.ZEUS || god == GodType.KHONSHU || god == GodType.RA || god == GodType.APOLO || god == GodType.ETERNITY;
+         if (!player.isCreative() && !player.isSpectator() && player.getAbilities().mayfly != flies) {
+            player.getAbilities().mayfly = flies;
+            if (!flies) {
+               player.getAbilities().flying = false;
+               player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, true, false));
+            }
             player.onUpdateAbilities();
          }
 
          player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, 1, true, false));
          player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, dur, 1, true, false));
          switch (god) {
+            case ETERNITY:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 4, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, 3, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, dur, 9, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 3, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 360, 0, true, false));
+               break;
             case ANUBIS:
                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
                player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, dur, 0, true, false));
@@ -127,6 +141,11 @@ public class GodPowers {
    }
 
    public static void castActivePower(ServerPlayer player, GodType god) {
+      PowerFx.start(player, god, com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).level(god));
+      if (god == GodType.ETERNITY) {
+         bigBang(player);
+         return;
+      }
       ServerLevel world = player.serverLevel();
       Vec3 origin = player.position();
       Vec3 look = player.getViewVector(1.0F);
@@ -351,6 +370,19 @@ public class GodPowers {
       }
 
       player.getCooldowns().addCooldown(ModItems.DIVINE_SCEPTER, god.cooldownTicks);
+   }
+
+   private static void bigBang(ServerPlayer player) {
+      ServerLevel world = player.serverLevel();
+      for (LivingEntity t : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(32.0),
+            e -> e != player && e.isAlive() && e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof ServantEntity s && s.isEnemy())) {
+         world.sendParticles(ParticleTypes.END_ROD, t.getX(), t.getY() + 1.0, t.getZ(), 40, 0.4, 1.0, 0.4, 0.2);
+         t.hurt(world.damageSources().indirectMagic(player, player), 200.0F);
+      }
+      player.heal(player.getMaxHealth());
+      world.sendParticles(ParticleTypes.EXPLOSION_EMITTER, player.getX(), player.getY() + 6.0, player.getZ(), 1, 0, 0, 0, 0);
+      world.playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 1.0F, 1.0F);
+      player.getCooldowns().addCooldown(ModItems.DIVINE_SCEPTER, GodType.ETERNITY.cooldownTicks);
    }
 
    private static void pushOut(Vec3 origin, LivingEntity target, double horiz, double vert) {

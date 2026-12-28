@@ -1,5 +1,8 @@
 package com.pantheon.entity;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import com.pantheon.god.GodType;
 import com.pantheon.item.GodWeaponItem;
 import com.pantheon.item.ModItems;
@@ -17,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
-// Copia voadora da arma: a original continua com o jogador, entao nunca se perde.
+// A arma sai da mao de verdade. Ela sempre volta ao dono ou cai como item, para nunca sumir.
 public class ThrownWeaponEntity extends ThrowableItemProjectile {
    private static final int MAX_OUT = 20;
    private boolean returning;
@@ -46,7 +49,8 @@ public class ThrownWeaponEntity extends ThrowableItemProjectile {
          }
          world.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
          Entity owner = this.getOwner();
-         if (owner == null || !owner.isAlive() || owner.level() != world || this.tickCount > 200) {
+         if (!(owner instanceof Player player) || !owner.isAlive() || owner.level() != world || this.tickCount > 200) {
+            this.spawnAtLocation(this.getItem().copy());
             this.discard();
             return;
          }
@@ -54,10 +58,9 @@ public class ThrownWeaponEntity extends ThrowableItemProjectile {
             this.returning = true;
          }
          if (this.returning) {
-            Vec3 back = owner.getEyePosition().subtract(this.position());
-            if (back.length() < 2.0) {
-               world.playSound(null, owner.blockPosition(), SoundEvents.TRIDENT_RETURN, owner.getSoundSource(), 1.0F, 1.0F);
-               this.discard();
+            Vec3 back = player.getEyePosition().subtract(this.position());
+            if (back.length() < 2.2) {
+               this.giveBack(player);
                return;
             }
             this.noPhysics = true;
@@ -67,9 +70,28 @@ public class ThrownWeaponEntity extends ThrowableItemProjectile {
       }
    }
 
+   private void giveBack(Player player) {
+      ItemStack stack = this.getItem().copy();
+      if (player.getMainHandItem().isEmpty()) {
+         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+      } else if (!player.getInventory().add(stack)) {
+         player.drop(stack, false);
+      }
+      this.level().playSound(null, player.blockPosition(), SoundEvents.TRIDENT_RETURN, player.getSoundSource(), 1.0F, 1.0F);
+      this.discard();
+   }
+
+   @Override
+   protected void onBelowWorld() {
+      this.returning = true;
+      if (this.getOwner() instanceof Player player) {
+         this.giveBack(player);
+      }
+   }
+
    protected void onHitEntity(EntityHitResult hit) {
       Entity owner = this.getOwner();
-      if (this.level() instanceof ServerLevel world && hit.getEntity() != owner && hit.getEntity() instanceof LivingEntity target
+      if (this.level() instanceof ServerLevel world && !this.returning && hit.getEntity() != owner && hit.getEntity() instanceof LivingEntity target
             && owner instanceof LivingEntity attacker && this.getItem().getItem() instanceof GodWeaponItem weapon) {
          target.hurt(world.damageSources().thrown(this, attacker), 12.0F);
          weapon.hurtEnemy(this.getItem(), target, attacker);
@@ -87,7 +109,9 @@ public class ThrownWeaponEntity extends ThrowableItemProjectile {
    }
 
    protected void onHitBlock(BlockHitResult hit) {
-      super.onHitBlock(hit);
-      this.returning = true;
+      if (!this.returning) {
+         super.onHitBlock(hit);
+         this.returning = true;
+      }
    }
 }

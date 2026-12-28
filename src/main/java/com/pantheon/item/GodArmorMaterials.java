@@ -1,6 +1,6 @@
 package com.pantheon.item;
 
-import com.pantheon.god.GodDomain;
+import com.pantheon.god.GodType;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -17,14 +17,14 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 
 public class GodArmorMaterials {
-   private static final Map<GodDomain, Holder<ArmorMaterial>> MATERIALS = new EnumMap<>(GodDomain.class);
+   private static final Map<GodType, Holder<ArmorMaterial>> MATERIALS = new EnumMap<>(GodType.class);
+   private static final Map<GodType, Holder<ArmorMaterial>> CAPTAIN = new EnumMap<>(GodType.class);
 
-   public static Holder<ArmorMaterial> get(GodDomain domain) {
+   public static Holder<ArmorMaterial> get(GodType domain) {
       return MATERIALS.get(domain);
    }
 
-   private static Holder<ArmorMaterial> register(GodDomain domain) {
-      String id = "divine_" + domain.id;
+   private static Holder<ArmorMaterial> register(String id) {
       EnumMap<Type, Integer> defense = new EnumMap<>(Type.class);
       defense.put(Type.BOOTS, 4);
       defense.put(Type.LEGGINGS, 7);
@@ -43,9 +43,14 @@ public class GodArmorMaterials {
       return Registry.registerForHolder(BuiltInRegistries.ARMOR_MATERIAL, ResourceLocation.fromNamespaceAndPath("pantheon", id), mat);
    }
 
+   public static Holder<ArmorMaterial> getCaptain(GodType god) {
+      return CAPTAIN.get(god);
+   }
+
    public static void init() {
-      for (GodDomain d : GodDomain.values()) {
-         MATERIALS.put(d, register(d));
+      for (GodType d : GodType.values()) {
+         MATERIALS.put(d, register("divine_" + d.id));
+         CAPTAIN.put(d, register("captain_" + d.id));
       }
    }
 }

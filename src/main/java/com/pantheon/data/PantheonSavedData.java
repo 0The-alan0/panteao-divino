@@ -62,6 +62,14 @@ public class PantheonSavedData extends SavedData {
             d.enemyKingdomAquatic = p.getBoolean("EnemyAquatic");
          }
 
+         for (GodType t : GodType.values()) {
+            d.levels[t.ordinal()] = p.getInt("Lv_" + t.id);
+            d.xp[t.ordinal()] = p.getInt("Xp_" + t.id);
+         }
+         d.returnDim = p.getString("ReturnDim");
+         d.returnX = p.getDouble("ReturnX");
+         d.returnY = p.getDouble("ReturnY");
+         d.returnZ = p.getDouble("ReturnZ");
          state.players.put(uuid, d);
       }
 
@@ -87,6 +95,14 @@ public class PantheonSavedData extends SavedData {
             p.putBoolean("EnemyAquatic", d.enemyKingdomAquatic);
          }
 
+         for (GodType t : GodType.values()) {
+            p.putInt("Lv_" + t.id, d.levels[t.ordinal()]);
+            p.putInt("Xp_" + t.id, d.xp[t.ordinal()]);
+         }
+         p.putString("ReturnDim", d.returnDim);
+         p.putDouble("ReturnX", d.returnX);
+         p.putDouble("ReturnY", d.returnY);
+         p.putDouble("ReturnZ", d.returnZ);
          list.add(p);
       }
 
@@ -102,5 +118,22 @@ public class PantheonSavedData extends SavedData {
       public BlockPos activeEnemyKingdom = null;
       public GodType enemyKingdomGod = null;
       public boolean enemyKingdomAquatic = false;
+      public final int[] levels = new int[GodType.values().length];
+      public final int[] xp = new int[GodType.values().length];
+      public String returnDim = "";
+      public double returnX, returnY, returnZ;
+
+      public int level(GodType g) {
+         return Math.max(1, this.levels[g.ordinal()]);
+      }
+
+      public boolean allMaxed() {
+         for (GodType g : GodType.values()) {
+            if (g != GodType.ETERNITY && this.level(g) < 20) {
+               return false;
+            }
+         }
+         return true;
+      }
    }
 }

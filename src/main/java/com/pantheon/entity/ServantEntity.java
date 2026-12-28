@@ -46,6 +46,7 @@ public class ServantEntity extends PathfinderMob {
    private static final EntityDataAccessor<Boolean> IS_ENEMY = SynchedEntityData.defineId(ServantEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Boolean> IS_BOSS = SynchedEntityData.defineId(ServantEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<String> ORDER_NAME = SynchedEntityData.defineId(ServantEntity.class, EntityDataSerializers.STRING);
+   private boolean captain;
    private UUID ownerUuid;
    private BlockPos targetPos;
    private int workTimer = 0;
@@ -128,17 +129,11 @@ public class ServantEntity extends PathfinderMob {
          }
       }
 
-      this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.getWeaponForGod(god)));
-      Item[] armorSet = ModItems.getArmorSet(god.domain);
-      if (armorSet != null) {
-         this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(isBoss ? Items.GOLDEN_HELMET : armorSet[0]));
-         this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(armorSet[1]));
-         this.setItemSlot(EquipmentSlot.LEGS, new ItemStack(armorSet[2]));
-         this.setItemSlot(EquipmentSlot.FEET, new ItemStack(armorSet[3]));
-      } else if (isBoss) {
-         this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
+      if (!isEnemy) {
+         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
       }
-
+      this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.getWeaponForGod(god)));
+      this.wear(ModItems.getArmorSet(god));
       if (isEnemy) {
          String prefix = isBoss ? "♛ Rei Inimigo de " : "Guarda Inimigo de ";
          this.setCustomName(
@@ -152,6 +147,37 @@ public class ServantEntity extends PathfinderMob {
          this.setCustomNameVisible(true);
          this.setOrder(ServantOrder.FOLLOW, null);
       }
+   }
+
+   private void wear(Item[] set) {
+      EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+      for (int i = 0; i < 4; i++) {
+         this.setItemSlot(slots[i], new ItemStack(set[i]));
+         this.setDropChance(slots[i], 0.0F);
+      }
+      this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+   }
+
+   public void makeCaptain() {
+      this.captain = true;
+      GodType god = this.getGod();
+      this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.getCaptainWeapon(god)));
+      this.wear(ModItems.getCaptainArmor(god));
+      this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100.0);
+      this.setHealth(100.0F);
+      this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(11.0);
+      this.setOrder(this.getOrder(), this.targetPos);
+   }
+
+   public boolean isCaptain() {
+      return this.captain;
+   }
+
+   public String title() {
+      if (!this.captain) {
+         return this.getGod().servantName;
+      }
+      return this.getGod() == GodType.KHONSHU ? "★ Capitão Cavaleiro da Lua" : "★ Capitão de " + this.getGod().displayName;
    }
 
    public GodType getGod() {
@@ -187,7 +213,7 @@ public class ServantEntity extends PathfinderMob {
       this.entityData.set(ORDER_NAME, order.name());
       this.targetPos = pos;
       if (!this.isEnemy()) {
-         this.setCustomName(Component.literal(this.getGod().servantName + " [" + order.label + "]").withStyle(ChatFormatting.GOLD));
+         this.setCustomName(Component.literal(this.title() + " [" + order.label + "]").withStyle(ChatFormatting.GOLD));
       }
    }
 
@@ -311,6 +337,7 @@ public class ServantEntity extends PathfinderMob {
       nbt.putString("GodId", (String)this.entityData.get(GOD_ID));
       nbt.putBoolean("IsEnemy", this.isEnemy());
       nbt.putBoolean("IsBoss", this.isBoss());
+      nbt.putBoolean("Captain", this.captain);
       nbt.putString("Order", this.getOrder().name());
       if (this.ownerUuid != null) {
          nbt.putUUID("OwnerUuid", this.ownerUuid);
@@ -325,6 +352,7 @@ public class ServantEntity extends PathfinderMob {
 
    public void readAdditionalSaveData(CompoundTag nbt) {
       super.readAdditionalSaveData(nbt);
+      this.captain = nbt.getBoolean("Captain");
       if (nbt.contains("GodId")) {
          this.entityData.set(GOD_ID, nbt.getString("GodId"));
       }

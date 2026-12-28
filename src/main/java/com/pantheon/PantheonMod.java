@@ -68,6 +68,7 @@ public class PantheonMod implements ModInitializer {
          );
       ServerTickEvents.END_SERVER_TICK.register((EndTick)server -> {
          StructureBuilder.tick(server);
+         com.pantheon.god.PowerFx.tick();
          if (++this.buffTickCounter >= 80) {
             this.buffTickCounter = 0;
             PantheonSavedData data = PantheonSavedData.get(server);
@@ -80,6 +81,24 @@ public class PantheonMod implements ModInitializer {
             }
          }
       });
+      net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, killer, victim) -> {
+         if (killer instanceof ServerPlayer player) {
+            int xp = victim.getMaxHealth() >= 150.0F ? 40
+               : victim instanceof com.pantheon.entity.ServantEntity s && s.isEnemy() ? 5
+               : victim instanceof net.minecraft.world.entity.monster.Enemy ? 2 : 1;
+            com.pantheon.god.Levels.addXp(player, xp);
+         }
+      });
+      // Atalho para testar (so com cheats): /panteaonivel 20 poe todos os deuses nesse nivel.
+      CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
+         Commands.literal("panteaonivel").requires(src -> src.hasPermission(2))
+            .then(Commands.argument("nivel", IntegerArgumentType.integer(1, 20)).executes(ctx -> {
+               ServerPlayer p = ctx.getSource().getPlayerOrException();
+               PantheonSavedData data = PantheonSavedData.get(p.server);
+               java.util.Arrays.fill(data.getOrCreate(p.getUUID()).levels, IntegerArgumentType.getInteger(ctx, "nivel"));
+               data.setDirty();
+               return 1;
+            }))));
       CommandRegistrationCallback.EVENT
          .register(
             (CommandRegistrationCallback)(dispatcher, registryAccess, environment) -> dispatcher.register(

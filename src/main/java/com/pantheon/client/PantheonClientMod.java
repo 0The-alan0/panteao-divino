@@ -12,7 +12,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 
 public class PantheonClientMod implements ClientModInitializer {
    private static KeyMapping openGodsKey;
@@ -21,6 +20,22 @@ public class PantheonClientMod implements ClientModInitializer {
    private static KeyMapping powerKey;
    private static GodType lastKnownGod = GodType.ANUBIS;
    private static int lastConquered = 0;
+
+   private static String levels = "";
+
+   public static int levelOf(GodType god) {
+      String[] parts = levels.split(",");
+      return god.ordinal() < parts.length && !parts[god.ordinal()].isEmpty() ? Integer.parseInt(parts[god.ordinal()]) : 1;
+   }
+
+   public static boolean eternityUnlocked() {
+      for (GodType g : GodType.values()) {
+         if (g != GodType.ETERNITY && levelOf(g) < 20) {
+            return false;
+         }
+      }
+      return true;
+   }
 
    public static void setLastKnownGod(GodType god) {
       if (god != null) {
@@ -31,7 +46,8 @@ public class PantheonClientMod implements ClientModInitializer {
    public void onInitializeClient() {
       EntityRendererRegistry.register(ModEntities.SERVANT, ServantEntityRenderer::new);
       EntityRendererRegistry.register(ModEntities.SEAT, NoopRenderer::new);
-      EntityRendererRegistry.register(ModEntities.THROWN_WEAPON, ctx -> new ThrownItemRenderer<>(ctx, 1.6F, true));
+      EntityRendererRegistry.register(ModEntities.THROWN_WEAPON, ThrownWeaponRenderer::new);
+      EntityRendererRegistry.register(ModEntities.ETERNITY, EternityRenderer::new);
       openGodsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.open_gods", Type.KEYSYM, 71, "key.categories.pantheon"));
       openCommandsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.open_commands", Type.KEYSYM, 72, "key.categories.pantheon"));
       summonKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.summon_servants", Type.KEYSYM, 82, "key.categories.pantheon"));
@@ -43,6 +59,7 @@ public class PantheonClientMod implements ClientModInitializer {
          }
 
          lastConquered = payload.conquered();
+         levels = payload.levels();
          context.client().execute(() -> {
             if ("gods".equals(payload.screenName())) {
                context.client().setScreen(new GodSelectionScreen(lastKnownGod, lastConquered));
@@ -54,7 +71,7 @@ public class PantheonClientMod implements ClientModInitializer {
       ClientTickEvents.END_CLIENT_TICK.register((EndTick)client -> {
          if (client.player != null) {
             while (openGodsKey.consumeClick()) {
-               client.setScreen(new GodSelectionScreen(lastKnownGod, lastConquered));
+               ClientPlayNetworking.send(new PantheonNetwork.CommandActionPayload("go_eternity"));
             }
 
             while (openCommandsKey.consumeClick()) {

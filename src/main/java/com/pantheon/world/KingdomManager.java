@@ -31,7 +31,7 @@ public class KingdomManager {
 
    public static void summonServants(ServerPlayer player, GodType god, int count) {
       ServerLevel world = player.serverLevel();
-      int current = getPlayerServants(world, player.getUUID()).size();
+      int current = (int) getPlayerServants(world, player.getUUID()).stream().filter(x -> !x.isCaptain()).count();
       int allowed = Math.min(count, 9 - current);
       if (allowed <= 0) {
          player.displayClientMessage(Component.literal("✦ Limite máximo de 9 servos atingido!").withStyle(ChatFormatting.YELLOW), true);
@@ -53,6 +53,24 @@ public class KingdomManager {
          player.displayClientMessage(
             Component.literal("✦ Você invocou " + allowed + "x " + god.servantName + " (" + (current + allowed) + "/9)!").withStyle(ChatFormatting.GOLD), false
          );
+      }
+   }
+
+   public static void summonCaptain(ServerPlayer player, GodType god) {
+      ServerLevel world = player.serverLevel();
+      if (getPlayerServants(world, player.getUUID()).stream().anyMatch(ServantEntity::isCaptain)) {
+         player.displayClientMessage(Component.literal("✦ Seu capitão já está com você!").withStyle(ChatFormatting.YELLOW), true);
+         return;
+      }
+      ServantEntity captain = ModEntities.SERVANT.create(world);
+      if (captain != null) {
+         captain.moveTo(player.getX() + 2.0, player.getY(), player.getZ(), player.getYRot(), 0.0F);
+         captain.configure(god, player.getUUID(), false, false);
+         captain.makeCaptain();
+         world.addFreshEntity(captain);
+         world.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, captain.getX(), captain.getY() + 1.0, captain.getZ(), 60, 0.4, 0.8, 0.4, 0.3);
+         world.playSound(null, player.blockPosition(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.PLAYERS, 1.0F, 0.8F);
+         player.displayClientMessage(Component.literal("✦ " + captain.title() + " chegou!").withStyle(ChatFormatting.GOLD), false);
       }
    }
 
@@ -209,6 +227,9 @@ public class KingdomManager {
                pd.activeEnemyKingdom = null;
                pd.enemyKingdomGod = null;
                pd.kingdomsConquered++;
+               if (player != null) {
+                  com.pantheon.god.Levels.addXp(player, 40);
+               }
                data.setDirty();
                world.sendParticles(
                   ParticleTypes.TOTEM_OF_UNDYING, (double)wonPos.getX(), (double)(wonPos.getY() + 3), (double)wonPos.getZ(), 80, 3.0, 2.0, 3.0, 0.25
@@ -254,7 +275,7 @@ public class KingdomManager {
       List<GodType> candidates = new ArrayList<>();
 
       for (GodType g : GodType.values()) {
-         if (g != playerGod && (playerGod.domain.isAquatic() ? g.domain.isAquatic() || g == GodType.HADES : g.domain != playerGod.domain)) {
+         if (g != playerGod && g != GodType.ETERNITY && (playerGod.domain.isAquatic() ? g.domain.isAquatic() || g == GodType.HADES : g.domain != playerGod.domain)) {
             candidates.add(g);
          }
       }

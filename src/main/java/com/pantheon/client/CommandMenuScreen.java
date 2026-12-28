@@ -25,7 +25,7 @@ public class CommandMenuScreen extends Screen {
 
    protected void init() {
       int cx = this.width / 2;
-      int y = 46;
+      int y = 40;
       int colL = cx - 154;
       int colR = cx + 4;
       int w = 150;
@@ -34,7 +34,7 @@ public class CommandMenuScreen extends Screen {
       this.addRenderableWidget(Button.builder(Component.literal("⚡ Usar Poder [X]"), b -> this.sendAction("cast_power")).bounds(colR, y, w, h).build());
       y += 26;
       this.addRenderableWidget(Button.builder(Component.literal("♛ Construir Trono"), b -> this.sendAction("build_throne")).bounds(colL, y, w, h).build());
-      String castleLabel = this.god.domain.isAquatic() ? "\ud83c\udff0 Palácio Subaquático" : "\ud83c\udff0 Construir Castelo/Reino";
+      String castleLabel = this.god.domain.isAquatic() ? "\ud83c\udff0 Palácio Subaquático" : "\ud83c\udff0 Castelo/Reino";
       this.addRenderableWidget(Button.builder(Component.literal(castleLabel), b -> this.sendAction("build_castle")).bounds(colR, y, w, h).build());
       y += 26;
       String warLabel = this.god.domain.isAquatic() ? "⚔ Atacar Reino Subaquático!" : "⚔ Atacar Reino Inimigo!";
@@ -49,6 +49,8 @@ public class CommandMenuScreen extends Screen {
          case OCEAN -> "≈ Ir ao Reino Oceânico";
          case SUN -> "☀ Invocar Sol Dourado";
          case DESERT -> "✦ Santuário do Deserto";
+         case ASGARD -> "⚔ Ir a Asgard";
+         case COSMIC -> "✦ Santuário Cósmico";
       };
       this.addRenderableWidget(Button.builder(Component.literal(realmLabel), b -> this.sendAction("go_realm")).bounds(colL, y, w, h).build());
       this.addRenderableWidget(
@@ -60,20 +62,17 @@ public class CommandMenuScreen extends Screen {
       y += 26;
       this.addRenderableWidget(Button.builder(Component.literal("Trabalhar / Coletar"), b -> this.sendAction("order_gather")).bounds(colL, y, w, h).build());
       this.addRenderableWidget(Button.builder(Component.literal("Dispensar Servos"), b -> this.sendAction("dismiss")).bounds(colR, y, w, h).build());
-      y += 29;
-      this.addRenderableWidget(Button.builder(Component.literal("Trocar Deus [G]"), b -> {
-         if (this.minecraft != null) {
-            this.minecraft.setScreen(new GodSelectionScreen(this.god, this.conquered));
-         }
-      }).bounds(cx - 75, y, 150, 20).build());
+      y += 26;
+      this.addRenderableWidget(Button.builder(Component.literal("★ Invocar Capitão"), b -> this.sendAction("summon_captain")).bounds(colL, y, w, h).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Visitar a Eternidade [G]"), b -> this.sendAction("go_eternity")).bounds(colR, y, w, h).build());
    }
 
    public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
       this.renderBackground(ctx, mouseX, mouseY, delta);
       super.render(ctx, mouseX, mouseY, delta);
       int cx = this.width / 2;
-      ctx.drawCenteredString(this.font, "✦ ORDENS DE " + this.god.displayName.toUpperCase() + " ✦", cx, 16, this.god.domain.accentColor);
-      ctx.drawCenteredString(this.font, "Servos: " + this.god.servantName + " (máx. 9) • Reinos conquistados: " + this.conquered, cx, 29, -3090192);
+      ctx.drawCenteredString(this.font, "✦ ORDENS DE " + this.god.displayName.toUpperCase() + " ✦", cx, 12, this.god.domain.accentColor);
+      ctx.drawCenteredString(this.font, "Servos: " + this.god.servantName + " (máx. 9 + capitão) • Reinos conquistados: " + this.conquered, cx, 24, -3090192);
    }
 
    public boolean isPauseScreen() {

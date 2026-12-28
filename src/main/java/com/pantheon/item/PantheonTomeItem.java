@@ -22,14 +22,14 @@ public class PantheonTomeItem extends Item {
 
    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
       if (!world.isClientSide && user instanceof ServerPlayer serverPlayer) {
-         PantheonNetwork.openGodScreen(serverPlayer);
+         com.pantheon.world.EternityRealm.enter(serverPlayer);
       }
 
       return InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), world.isClientSide);
    }
 
    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-      tooltip.add(Component.literal("Clique direito para escolher seu Domínio e Deus").withStyle(ChatFormatting.GOLD));
+      tooltip.add(Component.literal("Clique direito para visitar a Eternidade").withStyle(ChatFormatting.GOLD));
       tooltip.add(Component.literal("Ou aperte a tecla [G]").withStyle(ChatFormatting.GRAY));
    }
 }

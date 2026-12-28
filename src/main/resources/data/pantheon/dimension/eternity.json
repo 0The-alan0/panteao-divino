@@ -1,0 +1,26 @@
+{
+ "type": "pantheon:eternity",
+ "generator": {
+  "type": "minecraft:flat",
+  "settings": {
+   "biome": "minecraft:the_void",
+   "layers": [
+    {
+     "block": "minecraft:bedrock",
+     "height": 1
+    },
+    {
+     "block": "minecraft:black_concrete",
+     "height": 1
+    },
+    {
+     "block": "minecraft:water",
+     "height": 1
+    }
+   ],
+   "structure_overrides": [],
+   "features": false,
+   "lakes": false
+  }
+ }
+}

@@ -120,12 +120,13 @@ public class GodWeaponItem extends SwordItem {
       }
       if (!level.isClientSide) {
          ThrownWeaponEntity thrown = new ThrownWeaponEntity(level, player);
-         thrown.setItem(stack.copy());
+         thrown.setItem(stack.copyWithCount(1));
          thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.8F, 0.0F);
          level.addFreshEntity(thrown);
          level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+         stack.shrink(1);
       }
-      player.getCooldowns().addCooldown(this, 40);
+      player.getCooldowns().addCooldown(this, 10);
       return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
    }
 

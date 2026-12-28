@@ -1,5 +1,6 @@
 package com.pantheon.world;
 
+import net.minecraft.world.level.block.LanternBlock;
 import com.pantheon.block.ModBlocks;
 import com.pantheon.entity.ServantEntity;
 import com.pantheon.entity.ServantOrder;
@@ -145,7 +146,7 @@ public class StructureBuilder {
          }
       }
 
-      BlockPos flag = center.offset(0, 11, 9);
+      BlockPos flag = center.offset(0, 11, 11);
       world.setBlock(flag, Blocks.OAK_FENCE.defaultBlockState(), 3);
       world.setBlock(flag.above(), Blocks.OAK_FENCE.defaultBlockState(), 3);
       world.setBlock(flag.above(2), Blocks.RED_WOOL.defaultBlockState(), 3);
@@ -224,97 +225,172 @@ public class StructureBuilder {
       for (int y = 2; y <= 5; y++) {
          for (int x = -1; x <= 1; x++) {
             boolean edge = Math.abs(x) == 1 || y == 5;
-            BlockState b = x == 0 && y == 4 ? light : (edge ? trim : detail);
+            BlockState b = x == 0 && y == 4 ? Blocks.SEA_LANTERN.defaultBlockState() : (edge ? trim : detail);
             list.add(new StructureBuilder.BlockPlacement(center.offset(x, y, -1), b));
          }
       }
 
       list.add(new StructureBuilder.BlockPlacement(center.offset(-1, 6, -1), trim));
-      list.add(new StructureBuilder.BlockPlacement(center.offset(0, 6, -1), light));
+      list.add(new StructureBuilder.BlockPlacement(center.offset(0, 6, -1), trim));
       list.add(new StructureBuilder.BlockPlacement(center.offset(1, 6, -1), trim));
       return list;
    }
 
-   public static List<StructureBuilder.BlockPlacement> generateCastle(BlockPos center, GodDomain d, Direction face) {
-      List<StructureBuilder.BlockPlacement> list = new ArrayList<>();
+   private static void put(List<BlockPlacement> list, BlockPos c, int x, int y, int z, BlockState state) {
+      list.add(new BlockPlacement(c.offset(x, y, z), state));
+   }
+
+   private static void hangingLantern(List<BlockPlacement> list, BlockPos c, int x, int top, int z, int chain) {
+      for (int i = 0; i < chain; i++) {
+         put(list, c, x, top - i, z, Blocks.CHAIN.defaultBlockState());
+      }
+      put(list, c, x, top - chain, z, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+   }
+
+   public static List<BlockPlacement> generateCastle(BlockPos c, GodDomain d, Direction face) {
+      List<BlockPlacement> list = new ArrayList<>();
       BlockState primary = d.primaryBlock.defaultBlockState();
       BlockState secondary = d.secondaryBlock.defaultBlockState();
       BlockState trim = d.trimBlock.defaultBlockState();
-      BlockState light = d.lightBlock.defaultBlockState();
+      BlockState pillar = d.pillarBlock.defaultBlockState();
       BlockState carpet = d.carpetBlock.defaultBlockState();
-      BlockState interiorAir = Blocks.AIR.defaultBlockState();
-      int R = 9;
+      BlockState lantern = Blocks.SOUL_LANTERN.defaultBlockState();
+      BlockState air = Blocks.AIR.defaultBlockState();
+      BlockState glass = (d == GodDomain.UNDERWORLD ? Blocks.RED_STAINED_GLASS : d == GodDomain.OCEAN ? Blocks.CYAN_STAINED_GLASS
+         : d == GodDomain.ASGARD ? Blocks.LIME_STAINED_GLASS : d == GodDomain.COSMIC ? Blocks.PURPLE_STAINED_GLASS
+         : d == GodDomain.MOON || d == GodDomain.SKY ? Blocks.LIGHT_BLUE_STAINED_GLASS : Blocks.ORANGE_STAINED_GLASS).defaultBlockState();
+      int R = 11;
 
       for (int x = -R; x <= R; x++) {
          for (int z = -R; z <= R; z++) {
-            list.add(new StructureBuilder.BlockPlacement(center.offset(x, -1, z), secondary));
-            list.add(new StructureBuilder.BlockPlacement(center.offset(x, 0, z), Math.abs(x) <= 1 && z >= 0 ? carpet : primary));
-
-            for (int y = 1; y <= 10; y++) {
-               if (Math.abs(x) < R && Math.abs(z) < R) {
-                  list.add(new StructureBuilder.BlockPlacement(center.offset(x, y, z), interiorAir));
-               }
+            put(list, c, x, -1, z, secondary);
+            put(list, c, x, 0, z, (x + z) % 2 == 0 ? primary : secondary);
+            for (int y = 1; y <= 20; y++) {
+               put(list, c, x, y, z, air);
             }
          }
       }
-
+      // muralhas com pilares, janelas e ameias
       for (int i = -R; i <= R; i++) {
-         for (int yx = 1; yx <= 8; yx++) {
-            list.add(new StructureBuilder.BlockPlacement(center.offset(i, yx, -R), yx == 8 ? trim : primary));
-            if (Math.abs(i) > 2 || yx > 4) {
-               list.add(new StructureBuilder.BlockPlacement(center.offset(i, yx, R), yx == 8 ? trim : primary));
-            }
-
-            list.add(new StructureBuilder.BlockPlacement(center.offset(-R, yx, i), yx == 8 ? trim : primary));
-            list.add(new StructureBuilder.BlockPlacement(center.offset(R, yx, i), yx == 8 ? trim : primary));
+         for (int y = 1; y <= 9; y++) {
+            BlockState b = y == 9 || y == 1 ? trim : Math.abs(i) % 5 == 0 ? pillar
+               : y >= 4 && y <= 6 && Math.abs(i) % 5 >= 2 && Math.abs(i) % 5 <= 3 ? glass : primary;
+            put(list, c, i, y, -R, b);
+            put(list, c, -R, y, i, b);
+            put(list, c, R, y, i, b);
+            boolean gate = Math.abs(i) <= 2 && y <= 5 - (Math.abs(i) == 2 ? 1 : 0);
+            put(list, c, i, y, R, gate ? air : Math.abs(i) == 3 && y < 8 ? trim : b);
          }
-
-         if (Math.abs(i) % 2 == 0) {
-            list.add(new StructureBuilder.BlockPlacement(center.offset(i, 9, -R), trim));
-            list.add(new StructureBuilder.BlockPlacement(center.offset(i, 9, R), trim));
-            list.add(new StructureBuilder.BlockPlacement(center.offset(-R, 9, i), trim));
-            list.add(new StructureBuilder.BlockPlacement(center.offset(R, 9, i), trim));
+         if (i % 2 == 0) {
+            put(list, c, i, 10, -R, primary);
+            put(list, c, i, 10, R, primary);
+            put(list, c, -R, 10, i, primary);
+            put(list, c, R, 10, i, primary);
          }
       }
-
-      list.add(new StructureBuilder.BlockPlacement(center.offset(-3, 4, R), light));
-      list.add(new StructureBuilder.BlockPlacement(center.offset(3, 4, R), light));
-      int[][] corners = new int[][]{{-R, -R}, {R, -R}, {-R, R}, {R, R}};
-
-      for (int[] c : corners) {
-         for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-               boolean wall = Math.abs(dx) == 2 || Math.abs(dz) == 2;
-
-               for (int yx = 1; yx <= 12; yx++) {
-                  if (wall || yx == 12) {
-                     BlockPos p = center.offset(c[0] + dx, yx, c[1] + dz);
-                     list.add(new StructureBuilder.BlockPlacement(p, yx == 12 ? trim : secondary));
+      // tapete da entrada ao trono e postes com lanternas
+      for (int z = 3; z <= R; z++) {
+         for (int x = -1; x <= 1; x++) {
+            put(list, c, x, 1, z, carpet);
+         }
+      }
+      for (int z = 3; z <= R - 3; z += 3) {
+         for (int x : new int[]{-4, 4}) {
+            put(list, c, x, 1, z, trim);
+            put(list, c, x, 2, z, pillar);
+            put(list, c, x, 3, z, lantern);
+         }
+      }
+      hangingLantern(list, c, -3, 8, R + 1, 1);
+      hangingLantern(list, c, 3, 8, R + 1, 1);
+      put(list, c, -3, 9, R + 1, trim);
+      put(list, c, 3, 9, R + 1, trim);
+      // torres redondas com telhado em cone
+      for (int sx : new int[]{-R, R}) {
+         for (int sz : new int[]{-R, R}) {
+            for (int dx = -3; dx <= 3; dx++) {
+               for (int dz = -3; dz <= 3; dz++) {
+                  double dist = Math.sqrt(dx * dx + dz * dz);
+                  for (int y = 1; y <= 14; y++) {
+                     if (dist > 2.2 && dist <= 3.3) {
+                        boolean window = (dx == 0 || dz == 0) && (y == 7 || y == 11);
+                        put(list, c, sx + dx, y, sz + dz, window ? glass : y == 14 || y == 9 ? trim : secondary);
+                     }
+                  }
+                  for (int h = 0; h <= 4; h++) {
+                     double r = 3.8 - h * 0.85;
+                     if (dist <= r && dist > r - 1.3) {
+                        put(list, c, sx + dx, 15 + h, sz + dz, h % 2 == 0 ? trim : primary);
+                     }
                   }
                }
+            }
+            put(list, c, sx, 19, sz, pillar);
+            put(list, c, sx, 20, sz, lantern);
+         }
+      }
+      // salao do trono
+      for (int x : new int[]{-6, 6}) {
+         for (int z : new int[]{-8, -3, 2}) {
+            for (int y = 1; y <= 10; y++) {
+               put(list, c, x, y, z, y == 1 || y == 10 ? trim : pillar);
+            }
+         }
+      }
+      for (int x = -7; x <= 7; x++) {
+         for (int z = -9; z <= 3; z++) {
+            boolean rim = Math.abs(x) == 7 || z == -9 || z == 3;
+            put(list, c, x, 11, z, rim ? trim : (x == 0 || z == -3) ? secondary : d.isAquatic() ? glass : primary);
+         }
+      }
+      list.addAll(generateGiantThrone(c.offset(0, 0, -5), d, Direction.SOUTH));
+      for (int x : new int[]{-4, 4}) {
+         hangingLantern(list, c, x, 10, -5, 2);
+         hangingLantern(list, c, x, 10, 0, 2);
+      }
+      crown(list, c, d, trim, glass);
+      return list;
+   }
 
-               if (Math.abs(dx) == 2 && Math.abs(dz) == 2) {
-                  list.add(new StructureBuilder.BlockPlacement(center.offset(c[0] + dx, 13, c[1] + dz), light));
+   // Topo diferente para cada area.
+   private static void crown(List<BlockPlacement> list, BlockPos c, GodDomain d, BlockState trim, BlockState glass) {
+      for (int x = -6; x <= 6; x++) {
+         for (int z = -9; z <= 3; z++) {
+            int zz = z + 3;
+            double dist = Math.sqrt(x * x + zz * zz);
+            int h = switch (d) {
+               case DESERT -> 6 - Math.max(Math.abs(x), Math.abs(zz));
+               case OCEAN, COSMIC -> dist <= 6 ? (int) Math.round(Math.sqrt(36 - dist * dist)) : -1;
+               case ASGARD -> Math.abs(zz) <= 6 ? 6 - Math.abs(x) : -1;
+               default -> -1;
+            };
+            if (h >= 0) {
+               put(list, c, x, 12 + h, z, d == GodDomain.OCEAN || d == GodDomain.COSMIC ? glass : h % 2 == 0 ? trim : d.primaryBlock.defaultBlockState());
+            }
+         }
+      }
+      if (d == GodDomain.MOON || d == GodDomain.SUN) {
+         for (int x = -5; x <= 5; x++) {
+            for (int y = -5; y <= 5; y++) {
+               double dist = Math.sqrt(x * x + y * y);
+               boolean shape = d == GodDomain.SUN ? dist <= 3.5 || (dist <= 5.5 && (x == 0 || y == 0 || Math.abs(x) == Math.abs(y)))
+                  : dist <= 5 && Math.sqrt((x - 2) * (x - 2) + (y - 1) * (y - 1)) > 3.8;
+               if (shape) {
+                  put(list, c, x, 18 + y, -3, trim);
                }
             }
          }
+         put(list, c, 0, 12, -3, trim);
       }
-
-      BlockState roofBlock = d.isAquatic() ? Blocks.CYAN_STAINED_GLASS.defaultBlockState() : trim;
-
-      for (int x = -6; x <= 6; x++) {
-         for (int z = -7; z <= 3; z++) {
-            boolean rim = Math.abs(x) == 6 || z == -7 || z == 3;
-            if (rim) {
-               list.add(new StructureBuilder.BlockPlacement(center.offset(x, 9, z), primary));
+      if (d == GodDomain.SKY || d == GodDomain.UNDERWORLD) {
+         int[][] spikes = {{0, -3, 8}, {-5, -8, 5}, {5, -8, 5}, {-5, 2, 5}, {5, 2, 5}};
+         for (int[] s : spikes) {
+            for (int y = 0; y < s[2]; y++) {
+               put(list, c, s[0], 12 + y, s[1], d.pillarBlock.defaultBlockState());
             }
-
-            list.add(new StructureBuilder.BlockPlacement(center.offset(x, 10, z), x != 0 && z != -2 ? roofBlock : light));
+            put(list, c, s[0], 12 + s[2], s[1], Blocks.SOUL_LANTERN.defaultBlockState());
          }
       }
-
-      list.addAll(generateGiantThrone(center.offset(0, 0, -2), d, Direction.SOUTH));
-      return list;
    }
 
    public static List<StructureBuilder.BlockPlacement> generateEnemyFortress(BlockPos center, GodDomain d, boolean aquatic) {

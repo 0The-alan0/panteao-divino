@@ -1,5 +1,6 @@
 package com.pantheon.network;
 
+import com.pantheon.world.EternityRealm;
 import com.pantheon.data.PantheonSavedData;
 import com.pantheon.entity.ServantOrder;
 import com.pantheon.god.GodPowers;
@@ -39,27 +40,13 @@ public class PantheonNetwork {
                   () -> {
                      GodType god = GodType.fromId(payload.godId());
                      if (god != null) {
-                        if (!player.isCreative()) {
-                           Inventory inv = player.getInventory();
-                           int tomeSlot = -1;
-
-                           for (int i = 0; i < inv.getContainerSize(); i++) {
-                              if (inv.getItem(i).is(ModItems.PANTHEON_TOME)) {
-                                 tomeSlot = i;
-                                 break;
-                              }
-                           }
-
-                           if (tomeSlot == -1) {
-                              player.displayClientMessage(
-                                 Component.literal("✦ Você precisa de um Tomo do Panteão para trocar de deus! (No criativo está na aba Panteão Divino)")
-                                    .withStyle(ChatFormatting.RED),
-                                 false
-                              );
-                              return;
-                           }
-
-                           inv.getItem(tomeSlot).shrink(1);
+                        if (!player.isCreative() && player.level().dimension() != EternityRealm.KEY) {
+                           player.displayClientMessage(Component.literal("✦ Só a Eternidade pode mudar o seu deus. Aperte [G] para ir até ela.").withStyle(ChatFormatting.RED), false);
+                           return;
+                        }
+                        PantheonSavedData.PlayerData chosen = PantheonSavedData.get(context.server()).getOrCreate(player.getUUID());
+                        if (god == GodType.ETERNITY && !player.isCreative() && !chosen.allMaxed()) {
+                           return;
                         }
 
                         KingdomManager.dismissServants(player);
@@ -80,13 +67,16 @@ public class PantheonNetwork {
                         PantheonSavedData data = PantheonSavedData.get(context.server());
                         data.setPlayerGod(player.getUUID(), god);
                         GodPowers.applyPassiveBuffs(player, god);
+                        if (player.level().dimension() == EternityRealm.KEY) {
+                           EternityRealm.leave(player);
+                        }
                         player.displayClientMessage(
                            Component.literal("✦ Você agora é " + god.displayName + " — " + god.title + "!")
                               .withStyle(new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD}),
                            false
                         );
                         player.displayClientMessage(
-                           Component.literal("  Seus antigos servos desapareceram. Você recebeu sua Armadura Divina, Voo e ")
+                           Component.literal("  Seus antigos servos desapareceram. Você recebeu sua Armadura Divina e ")
                               .withStyle(ChatFormatting.YELLOW)
                               .append(newWeapon.getHoverName()),
                            false
@@ -109,12 +99,20 @@ public class PantheonNetwork {
 
    public static void openGodScreen(ServerPlayer player) {
       PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
-      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("gods", pd.god.id, pd.kingdomsConquered));
+      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("gods", pd.god.id, pd.kingdomsConquered, levels(pd)));
    }
 
    public static void openCommandScreen(ServerPlayer player) {
       PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
-      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("commands", pd.god.id, pd.kingdomsConquered));
+      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("commands", pd.god.id, pd.kingdomsConquered, levels(pd)));
+   }
+
+   private static String levels(PantheonSavedData.PlayerData pd) {
+      StringBuilder out = new StringBuilder();
+      for (GodType g : GodType.values()) {
+         out.append(pd.level(g)).append(',');
+      }
+      return out.toString();
    }
 
    public static void handleCommandAction(ServerPlayer player, String action) {
@@ -129,6 +127,12 @@ public class PantheonNetwork {
             }
 
             GodPowers.tryCastActivePower(player, god);
+            break;
+         case "go_eternity":
+            EternityRealm.enter(player);
+            break;
+         case "summon_captain":
+            KingdomManager.summonCaptain(player, god);
             break;
          case "summon_3":
             KingdomManager.summonServants(player, god, 3);
@@ -176,7 +180,7 @@ public class PantheonNetwork {
       }
    }
 
-   public static record OpenScreenPayload(String screenName, String currentGodId, int conquered) implements CustomPacketPayload {
+   public static record OpenScreenPayload(String screenName, String currentGodId, int conquered, String levels) implements CustomPacketPayload {
       public static final Type<PantheonNetwork.OpenScreenPayload> ID = new Type(ResourceLocation.fromNamespaceAndPath("pantheon", "open_screen"));
       public static final StreamCodec<RegistryFriendlyByteBuf, PantheonNetwork.OpenScreenPayload> CODEC = StreamCodec.composite(
          ByteBufCodecs.STRING_UTF8,
@@ -185,6 +189,8 @@ public class PantheonNetwork {
          PantheonNetwork.OpenScreenPayload::currentGodId,
          ByteBufCodecs.INT,
          PantheonNetwork.OpenScreenPayload::conquered,
+         ByteBufCodecs.STRING_UTF8,
+         PantheonNetwork.OpenScreenPayload::levels,
          PantheonNetwork.OpenScreenPayload::new
       );
 

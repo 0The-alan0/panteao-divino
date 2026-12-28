@@ -107,7 +107,7 @@ public enum GodType {
    ODIN(
       "odin",
       "Odin",
-      GodDomain.SKY,
+      GodDomain.ASGARD,
       "Pai de Todos — Rei de Asgard",
       "Ira de Asgard (raios reais + escudo + dano em área)",
       "Einherjar de Odin",
@@ -117,7 +117,7 @@ public enum GodType {
    LOKI(
       "loki",
       "Loki",
-      GodDomain.SKY,
+      GodDomain.ASGARD,
       "Deus da Mentira e da Trapaça",
       "Ilusão Sombria (invisível + teleporte + veneno em área)",
       "Ilusão de Loki",
@@ -143,6 +143,10 @@ public enum GodType {
       "Legionário de Ares",
       "Força III, Resistência II e Velocidade II",
       55
+   ),
+   ETERNITY(
+      "eternity", "Eternidade", GodDomain.COSMIC, "O Ser que contém o Universo",
+      "Big Bang (atinge tudo ao redor e cura você)", "Fragmento Estelar", "Voo, força e proteção cósmicas", 100
    );
 
    public final String id;

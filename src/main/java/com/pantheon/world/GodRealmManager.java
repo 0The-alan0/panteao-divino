@@ -79,6 +79,18 @@ public class GodRealmManager {
             );
             break;
          }
+         case ASGARD:
+         case COSMIC: {
+            ServerLevel world = player.server.getLevel(Level.OVERWORLD);
+            if (world == null) {
+               return;
+            }
+            BlockPos at = new BlockPos(player.getBlockX(), 220, player.getBlockZ());
+            buildSafePlatform(world, at, god.domain, true);
+            player.teleportTo(world, at.getX() + 0.5, at.getY() + 1.5, at.getZ() + 0.5, 0.0F, 0.0F);
+            player.displayClientMessage(Component.literal("✦ Bem-vindo a " + god.domain.displayName + ", " + god.displayName + "!").withStyle(ChatFormatting.GOLD), false);
+            break;
+         }
          case SUN: {
             ServerLevel overworld = player.server.getLevel(Level.OVERWORLD);
             if (overworld == null) {
@@ -136,31 +148,30 @@ public class GodRealmManager {
    }
 
    private static void buildSafePlatform(ServerLevel world, BlockPos center, GodDomain d, boolean clouds) {
-      int R = 7;
-
+      int R = 11;
       for (int x = -R; x <= R; x++) {
          for (int z = -R; z <= R; z++) {
-            boolean rim = Math.abs(x) == R || Math.abs(z) == R;
-            BlockState floor = rim ? d.trimBlock.defaultBlockState() : d.primaryBlock.defaultBlockState();
-            world.setBlock(center.offset(x, 0, z), floor, 3);
-            if (clouds && Math.abs(x) >= R - 1 || clouds && Math.abs(z) >= R - 1) {
-               world.setBlock(center.offset(x, -1, z), Blocks.WHITE_WOOL.defaultBlockState(), 3);
+            double dist = Math.sqrt(x * x + z * z);
+            if (dist > R + 0.4) {
+               continue;
             }
-
-            for (int y = 1; y <= 6; y++) {
+            BlockState floor = dist > R - 1 || Math.abs(dist - 6) < 0.5 ? d.trimBlock.defaultBlockState()
+               : x == 0 || z == 0 ? d.detailBlock.defaultBlockState() : d.primaryBlock.defaultBlockState();
+            world.setBlock(center.offset(x, 0, z), floor, 3);
+            world.setBlock(center.offset(x, -1, z), d.secondaryBlock.defaultBlockState(), 3);
+            for (int y = 1; y <= 8; y++) {
                world.setBlock(center.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
             }
          }
       }
-
-      int[][] corners = new int[][]{{-R, -R}, {R, -R}, {-R, R}, {R, R}};
-
-      for (int[] c : corners) {
-         for (int y = 1; y <= 3; y++) {
-            world.setBlock(center.offset(c[0], y, c[1]), d.pillarBlock.defaultBlockState(), 3);
+      for (int i = 0; i < 8; i++) {
+         double a = Math.PI * 2 * i / 8 + Math.PI / 8;
+         BlockPos p = center.offset((int) Math.round(Math.cos(a) * 9), 0, (int) Math.round(Math.sin(a) * 9));
+         for (int y = 1; y <= 5; y++) {
+            world.setBlock(p.above(y), d.pillarBlock.defaultBlockState(), 3);
          }
-
-         world.setBlock(center.offset(c[0], 4, c[1]), d.lightBlock.defaultBlockState(), 3);
+         world.setBlock(p.above(6), d.trimBlock.defaultBlockState(), 3);
+         world.setBlock(p.above(7), Blocks.SOUL_LANTERN.defaultBlockState(), 3);
       }
    }
 
