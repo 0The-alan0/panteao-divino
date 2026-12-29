@@ -85,10 +85,10 @@ final class GodArmor {
          var base = buffers.getBuffer(cosmic ? RenderType.endPortal()
             : RenderType.armorCutoutNoCull(tex(material + (slot == EquipmentSlot.LEGS ? "_layer_2" : "_layer_1"))));
          m.renderToBuffer(pose, base, light, OverlayTexture.NO_OVERLAY);
-         var extra = buffers.getBuffer(RenderType.armorCutoutNoCull(tex("acc_" + acc)));
          if (slot == EquipmentSlot.HEAD && tier == 0 && g.isCosmic()) {
             eyes(pose, buffers, m.head, stack, g == GodType.ETERNITY);
          }
+         var extra = buffers.getBuffer(RenderType.armorCutoutNoCull(tex("acc_" + acc)));
          String k = g.id + tier;
          if (slot == EquipmentSlot.HEAD) {
             if (tier == 2) {

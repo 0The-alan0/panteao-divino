@@ -31,6 +31,6 @@ jobs:
         run: |
           git checkout -q -- src; rm -f src/main/java/com/pantheon/client/ShotDriver.java
           rm -rf prints; mkdir -p prints; cp run/screenshots/*.png prints/ || true
-          grep -E -A3 'ERROR|Exception|ShotDriver|Mixin|Saved screenshot|Stopping' client.txt | grep -vE 'narrator|flite|OpenAL' | tail -80 > prints/log.txt
+          grep -E -A3 'ERROR|Exception|ShotDriver|Mixin|Saved screenshot|Stopping' client.txt | grep -vE 'narrator|flite|OpenAL' | tail -80 > prints/saida.txt
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add -A prints; git commit -m "Prints" && git pull --rebase && git push
