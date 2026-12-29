@@ -115,6 +115,40 @@ final class GodArmor {
       }, set[0], set[1], set[2], set[3]);
    }
 
+// olhos brilhantes: Eternidade tem um so (branco); Galacton tem dois (azuis)
+   static void eyes(PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers,
+         net.minecraft.client.model.geom.ModelPart head, net.minecraft.world.item.ItemStack stack, boolean one) {
+      var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+      int v = data == null ? 0 : data.value();
+      int style = v % 3;
+      pose.pushPose();
+      head.translateAndRotate(pose);
+      var c = buffers.getBuffer(RenderType.eyes(tex_white()));
+      float w = style == 0 ? 1 : 2, h = style == 2 ? 2 : 1;
+      boolean right = v >= 3;
+      for (int side = -1; side <= 1; side += 2) {
+         if (one && (side > 0) == right) {
+            continue;
+         }
+         float x0 = side < 0 ? -1 - w : 1, y0 = -3 - h;
+         quad(pose.last(), c, x0 / 16F, y0 / 16F, (x0 + w) / 16F, (y0 + h) / 16F, -5.2F / 16F, one ? 0xFFFFFF : 0x40B8FF);
+      }
+      pose.popPose();
+   }
+
+   private static ResourceLocation tex_white() {
+      return ResourceLocation.fromNamespaceAndPath("pantheon", "textures/fx/white.png");
+   }
+
+   private static void quad(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer c, float x0, float y0, float x1, float y1, float z, int rgb) {
+      float[][] q = {{x0, y0}, {x0, y1}, {x1, y1}, {x1, y0}};
+      for (int i = 0; i < 8; i++) {   // as duas faces
+         float[] a = q[i < 4 ? i : 7 - i];
+         c.addVertex(p, a[0], a[1], z).setColor(0xFF000000 | rgb).setUv(0, 0)
+            .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(p, 0, 0, -1);
+      }
+   }
+
    static void registerAll() {
       for (GodType g : GodType.values()) {
          boolean e = g == GodType.ETERNITY;

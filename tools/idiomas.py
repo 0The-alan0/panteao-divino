@@ -79,7 +79,7 @@ for i,lang in enumerate(L):
 # nomes de itens nos idiomas novos
 pt=json.load(open(R+'pt_br.json')); en=json.load(open(R+'en_us.json'))
 W={'helmet':('Casco de {}','Casque de {}','{}の兜','{}头盔'),'chestplate':('Peto de {}','Plastron de {}','{}の胸当て','{}胸甲'),'leggings':('Grebas de {}','Jambières de {}','{}の脚甲','{}护腿'),'boots':('Botas de {}','Bottes de {}','{}のブーツ','{}靴子'),'weapon':('Arma de {}','Arme de {}','{}の武器','{}的武器')}
-ids=[k.split('.')[1] for k in T if k.startswith('god.') and k.endswith('.name')]
+ids=[k.split('.')[2] for k in T if k.startswith('god.') and k.endswith('.name')]
 for n,lang in enumerate(['es_es','fr_fr','ja_jp','zh_cn']):
     d=json.load(open(R+lang+'.json'))
     for k,v in en.items(): d.setdefault(k,v)
