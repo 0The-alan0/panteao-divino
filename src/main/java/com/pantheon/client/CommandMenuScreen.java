@@ -77,6 +77,15 @@ public class CommandMenuScreen extends Screen {
       action("gather", "order_gather", l, y);
       action("captain", "summon_captain", r, y);
       y += 22;
+      button(Component.translatable("menu.pantheon.renounce"), cx - 75, y + 22, 150, b -> this.minecraft.setScreen(
+         new net.minecraft.client.gui.screens.ConfirmScreen(yes -> {
+            if (yes) {
+               this.send("renounce");
+               this.minecraft.setScreen(null);
+            } else {
+               this.minecraft.setScreen(this);
+            }
+         }, Component.translatable("menu.pantheon.renounce"), Component.translatable("menu.pantheon.renounce_confirm"))));
       button(Component.literal("-"), l, y, 24, b -> { this.amount = Math.max(1, this.amount - 1); this.init(); });
       button(Component.literal("+"), l + 126, y, 24, b -> { this.amount = Math.min(10, this.amount + 1); this.init(); });
       button(Component.translatable("menu.pantheon.dismiss_n", this.amount), r, y, 150, b -> this.sendAction("dismiss_" + this.amount));

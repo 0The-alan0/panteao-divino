@@ -579,5 +579,9 @@
  "item.pantheon.servant_galacton_chestplate": "Plastron de Galacton ◆",
  "item.pantheon.servant_galacton_leggings": "Jambières de Galacton ◆",
  "item.pantheon.servant_galacton_boots": "Bottes de Galacton ◆",
- "item.pantheon.food_galacton": "Mets de Galacton"
+ "item.pantheon.food_galacton": "Mets de Galacton",
+ "menu.pantheon.renounce": "Renoncer au pouvoir",
+ "menu.pantheon.renounce_confirm": "Redevenir humain ? Armes, armure et serviteurs disparaissent.",
+ "msg.pantheon.mortal": "✦ Vous êtes un humain normal. Mangez un Cœur du Vide pour choisir un dieu.",
+ "msg.pantheon.renounced": "✦ Vous avez renoncé au pouvoir et êtes redevenu humain."
 }

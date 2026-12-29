@@ -579,5 +579,9 @@
  "item.pantheon.servant_galacton_chestplate": "ギャラクトンの胸当て ◆",
  "item.pantheon.servant_galacton_leggings": "ギャラクトンの脚甲 ◆",
  "item.pantheon.servant_galacton_boots": "ギャラクトンのブーツ ◆",
- "item.pantheon.food_galacton": "ギャラクトンの供物"
+ "item.pantheon.food_galacton": "ギャラクトンの供物",
+ "menu.pantheon.renounce": "力を手放す",
+ "menu.pantheon.renounce_confirm": "普通の人間に戻りますか？武器・防具・従者は消えます。",
+ "msg.pantheon.mortal": "✦ あなたは普通の人間です。虚空の心臓を食べて神を選びましょう。",
+ "msg.pantheon.renounced": "✦ 力を手放し、人間に戻りました。"
 }

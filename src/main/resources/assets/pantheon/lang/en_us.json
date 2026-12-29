@@ -579,5 +579,9 @@
  "god.pantheon.galacton.title": "The Devourer of Worlds",
  "god.pantheon.galacton.power": "Cosmic Hunger",
  "god.pantheon.galacton.passive": "Strength and resistance",
- "god.pantheon.galacton.servant": "Guard of Galacton"
+ "god.pantheon.galacton.servant": "Guard of Galacton",
+ "menu.pantheon.renounce": "Renounce power",
+ "menu.pantheon.renounce_confirm": "Become a normal human again? Weapons, armor and servants vanish.",
+ "msg.pantheon.mortal": "✦ You are a normal human. Eat a Void Heart to choose a god.",
+ "msg.pantheon.renounced": "✦ You renounced your power and are human again."
 }

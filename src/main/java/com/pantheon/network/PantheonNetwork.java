@@ -100,12 +100,68 @@ public class PantheonNetwork {
       });
    }
 
+   public static boolean mortal(ServerPlayer player) {
+      if (PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).hasChosenGod) {
+         return false;
+      }
+      player.displayClientMessage(Component.translatable("msg.pantheon.mortal").withStyle(ChatFormatting.YELLOW), false);
+      return true;
+   }
+
+   // volta a ser um humano normal
+   private static void renounce(ServerPlayer player) {
+      PantheonSavedData data = PantheonSavedData.get(player.server);
+      PantheonSavedData.PlayerData pd = data.getOrCreate(player.getUUID());
+      for (var world : player.server.getAllLevels()) {
+         for (var s : KingdomManager.getPlayerServants(world, player.getUUID())) {
+            s.discard();
+         }
+      }
+      for (PantheonSavedData.PlayerData d : data.everyone()) {
+         if (d.master.equals(player.getUUID().toString())) {
+            d.master = "";
+            d.servantOf = "";
+         }
+      }
+      Inventory inv = player.getInventory();
+      boolean heart = false;
+      for (int i = 0; i < inv.getContainerSize(); i++) {
+         ItemStack stack = inv.getItem(i);
+         if (ModItems.isGodWeapon(stack) || ModItems.isGodArmor(stack)) {
+            inv.setItem(i, ItemStack.EMPTY);
+         }
+         heart |= stack.is(ModItems.HEART);
+      }
+      if (!heart) {
+         inv.add(new ItemStack(ModItems.HEART));
+      }
+      pd.hasChosenGod = false;
+      pd.god = GodType.ANUBIS;
+      data.setDirty();
+      player.removeAllEffects();
+      var scale = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+      if (scale != null) {
+         scale.setBaseValue(1.0);
+      }
+      if (!player.isCreative() && !player.isSpectator()) {
+         player.getAbilities().mayfly = false;
+         player.getAbilities().flying = false;
+         player.onUpdateAbilities();
+         player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 300, 0));
+      }
+      player.setHealth(Math.min(player.getHealth(), player.getMaxHealth()));
+      player.displayClientMessage(Component.translatable("msg.pantheon.renounced").withStyle(ChatFormatting.GRAY), false);
+   }
+
    public static void openGodScreen(ServerPlayer player) {
       PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
       ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("gods", pd.god.id, pd.kingdomsConquered, levels(pd)));
    }
 
    public static void openCommandScreen(ServerPlayer player) {
+      if (mortal(player)) {
+         return;
+      }
       PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
       ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("commands", pd.god.id, pd.kingdomsConquered, levels(pd) + "|" + vassals(player)));
    }
@@ -169,16 +225,17 @@ public class PantheonNetwork {
          actionWithArgument(player, action);
          return;
       }
+      if (!action.equals("go_overworld") && !action.equals("dismiss") && mortal(player)) {
+         return;
+      }
       switch (action) {
+         case "renounce":
+            renounce(player);
+            break;
          case "open_menu":
             openCommandScreen(player);
             break;
          case "cast_power":
-            if (!pd.hasChosenGod && !player.isCreative()) {
-               player.displayClientMessage(Component.literal("✦ Escolha um deus primeiro: coma um Coração do Vazio.").withStyle(ChatFormatting.YELLOW), true);
-               return;
-            }
-
             GodPowers.tryCastActivePower(player, god);
             break;
          case "second_power":

@@ -155,30 +155,35 @@ public class PantheonMod implements ModInitializer {
                                                 })))
                                              .then(((LiteralArgumentBuilder)Commands.literal("servos").executes(ctx -> {
                                                 ServerPlayer p = ((CommandSourceStack)ctx.getSource()).getPlayerOrException();
+                                                if (PantheonNetwork.mortal(p)) return 0;
                                                 GodType g = PantheonSavedData.get(p.server).getPlayerGod(p.getUUID());
                                                 KingdomManager.summonServants(p, g, 3);
                                                 return 1;
                                              })).then(Commands.argument("quantidade", IntegerArgumentType.integer(1, 20)).executes(ctx -> {
                                                 ServerPlayer p = ((CommandSourceStack)ctx.getSource()).getPlayerOrException();
                                                 int count = IntegerArgumentType.getInteger(ctx, "quantidade");
+                                                if (PantheonNetwork.mortal(p)) return 0;
                                                 GodType g = PantheonSavedData.get(p.server).getPlayerGod(p.getUUID());
                                                 KingdomManager.summonServants(p, g, count);
                                                 return 1;
                                              }))))
                                           .then(Commands.literal("trono").executes(ctx -> {
                                              ServerPlayer p = ((CommandSourceStack)ctx.getSource()).getPlayerOrException();
+                                             if (PantheonNetwork.mortal(p)) return 0;
                                              GodType g = PantheonSavedData.get(p.server).getPlayerGod(p.getUUID());
                                              StructureBuilder.startThroneBuild(p, g);
                                              return 1;
                                           })))
                                        .then(Commands.literal("castelo").executes(ctx -> {
                                           ServerPlayer p = ((CommandSourceStack)ctx.getSource()).getPlayerOrException();
+                                          if (PantheonNetwork.mortal(p)) return 0;
                                           GodType g = PantheonSavedData.get(p.server).getPlayerGod(p.getUUID());
                                           StructureBuilder.startCastleBuild(p, g);
                                           return 1;
                                        })))
                                     .then(Commands.literal("atacar").executes(ctx -> {
                                        ServerPlayer p = ((CommandSourceStack)ctx.getSource()).getPlayerOrException();
+                                       if (PantheonNetwork.mortal(p)) return 0;
                                        GodType g = PantheonSavedData.get(p.server).getPlayerGod(p.getUUID());
                                        KingdomManager.launchKingdomAttack(p, g);
                                        return 1;
@@ -189,6 +194,7 @@ public class PantheonMod implements ModInitializer {
                                  })))
                               .then(Commands.literal("reino").executes(ctx -> {
                                  ServerPlayer p = ((CommandSourceStack)ctx.getSource()).getPlayerOrException();
+                                 if (PantheonNetwork.mortal(p)) return 0;
                                  GodType g = PantheonSavedData.get(p.server).getPlayerGod(p.getUUID());
                                  GodRealmManager.teleportToGodRealm(p, g);
                                  return 1;
@@ -199,6 +205,7 @@ public class PantheonMod implements ModInitializer {
                            })))
                         .then(Commands.literal("ordem").then(Commands.argument("tipo", StringArgumentType.word()).executes(ctx -> {
                            ServerPlayer p = ((CommandSourceStack)ctx.getSource()).getPlayerOrException();
+                           if (PantheonNetwork.mortal(p)) return 0;
                            String tipo = StringArgumentType.getString(ctx, "tipo").toLowerCase();
                            switch (tipo) {
                               case "seguir":

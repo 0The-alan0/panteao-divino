@@ -579,5 +579,9 @@
  "item.pantheon.servant_galacton_chestplate": "Peto de Galacton ◆",
  "item.pantheon.servant_galacton_leggings": "Grebas de Galacton ◆",
  "item.pantheon.servant_galacton_boots": "Botas de Galacton ◆",
- "item.pantheon.food_galacton": "Comida de Galacton"
+ "item.pantheon.food_galacton": "Comida de Galacton",
+ "menu.pantheon.renounce": "Renunciar al poder",
+ "menu.pantheon.renounce_confirm": "¿Volver a ser humano? Armas, armadura y siervos desaparecen.",
+ "msg.pantheon.mortal": "✦ Eres un humano normal. Come un Corazón del Vacío para elegir un dios.",
+ "msg.pantheon.renounced": "✦ Renunciaste al poder y vuelves a ser humano."
 }

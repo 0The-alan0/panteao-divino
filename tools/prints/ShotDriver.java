@@ -119,6 +119,16 @@ public class ShotDriver implements ClientModInitializer {
       at(10, () -> { keepScreen = true; mc.options.hideGui = false; mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)); });
       shot(30, "09-frutas");
       close(5);
+      cmd(5, "item replace entity @s weapon.mainhand with pantheon:ambrosia");
+      cam(5, CameraType.FIRST_PERSON);
+      shot(20, "09b-fruta-vazio");
+      at(5, () -> server(p -> com.pantheon.world.StructureBuilder.startCastleBuild(p, com.pantheon.god.GodType.ETERNITY)));
+      at(700, () -> server(p -> System.out.println("SERVOS VIVOS APOS CASTELO: "
+         + com.pantheon.world.KingdomManager.getPlayerServants(p.serverLevel(), p.getUUID()).stream().filter(s -> s.isAlive()).count())));
+      shot(20, "10-castelo");
+      at(5, () -> server(p -> com.pantheon.network.PantheonNetwork.handleCommandAction(p, "renounce")));
+      at(20, () -> server(p -> com.pantheon.network.PantheonNetwork.handleCommandAction(p, "summon_3")));
+      shot(20, "11-humano");
       at(60, () -> mc.stop());
    }
 

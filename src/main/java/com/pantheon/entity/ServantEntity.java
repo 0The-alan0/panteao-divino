@@ -228,6 +228,9 @@ public class ServantEntity extends PathfinderMob {
 
    public void tick() {
       super.tick();
+      if (!this.level().isClientSide && this.tickCount % 5 == 0 && this.isInWall()) {
+         this.escapeWall();
+      }
       if (this.captain && this.tickCount % 100 == 0 && this.level() instanceof net.minecraft.server.level.ServerLevel world) {
          CaptainPower.use(world, this);
       }
@@ -327,7 +330,28 @@ public class ServantEntity extends PathfinderMob {
       }
    }
 
+   private void escapeWall() {
+      for (int r = 1; r <= 8; r++) {
+         for (int dy = 0; dy <= 3; dy++) {
+            for (int dx = -r; dx <= r; dx++) {
+               for (int dz = -r; dz <= r; dz++) {
+                  BlockPos p = this.blockPosition().offset(dx, dy, dz);
+                  AABB at = this.getDimensions(this.getPose()).makeBoundingBox(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
+                  if (!this.level().getBlockState(p.below()).isAir() && this.level().noCollision(this, at)) {
+                     this.teleportTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
+                     this.getNavigation().stop();
+                     return;
+                  }
+               }
+            }
+         }
+      }
+   }
+
    public boolean hurt(DamageSource source, float amount) {
+      if (source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) {
+         return false;
+      }
       return !this.isEnemy() && this.ownerUuid != null && source.getEntity() instanceof Player p && this.ownerUuid.equals(p.getUUID())
          ? false
          : super.hurt(source, amount);

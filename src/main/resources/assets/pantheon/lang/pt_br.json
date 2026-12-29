@@ -555,5 +555,9 @@
  "god.pantheon.galacton.title": "O Devorador de Mundos",
  "god.pantheon.galacton.power": "Fome Cósmica",
  "god.pantheon.galacton.passive": "Força e resistência",
- "god.pantheon.galacton.servant": "Guarda de Galacton"
+ "god.pantheon.galacton.servant": "Guarda de Galacton",
+ "menu.pantheon.renounce": "Renunciar ao poder",
+ "menu.pantheon.renounce_confirm": "Voltar a ser um humano normal? Armas, armadura e servos somem.",
+ "msg.pantheon.mortal": "✦ Você é um humano normal. Coma um Coração do Vazio para escolher um deus.",
+ "msg.pantheon.renounced": "✦ Você renunciou ao poder e voltou a ser humano."
 }

@@ -579,5 +579,9 @@
  "item.pantheon.servant_galacton_chestplate": "Galacton胸甲 ◆",
  "item.pantheon.servant_galacton_leggings": "Galacton护腿 ◆",
  "item.pantheon.servant_galacton_boots": "Galacton靴子 ◆",
- "item.pantheon.food_galacton": "Galacton的供品"
+ "item.pantheon.food_galacton": "Galacton的供品",
+ "menu.pantheon.renounce": "放弃神力",
+ "menu.pantheon.renounce_confirm": "变回普通人类？武器、盔甲和仆从都会消失。",
+ "msg.pantheon.mortal": "✦ 你是普通人类。吃下虚空之心来选择神明。",
+ "msg.pantheon.renounced": "✦ 你放弃了神力，重新成为人类。"
 }

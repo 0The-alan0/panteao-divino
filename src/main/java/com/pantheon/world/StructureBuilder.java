@@ -168,7 +168,8 @@ public class StructureBuilder {
       }
 
       for (ServantEntity s : mine) {
-         s.setOrder(ServantOrder.WORK_BUILD, site);
+         s.teleportTo(player.getX() + (s.getRandom().nextDouble() - 0.5), player.getY(), player.getZ() + (s.getRandom().nextDouble() - 0.5));
+         s.setOrder(ServantOrder.WORK_BUILD, player.blockPosition());
       }
    }
 
