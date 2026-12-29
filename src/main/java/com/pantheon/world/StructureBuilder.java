@@ -167,8 +167,13 @@ public class StructureBuilder {
          mine = world.getEntitiesOfClass(ServantEntity.class, search, sx -> !sx.isEnemy() && player.getUUID().equals(sx.getOwnerUuid()));
       }
 
+      Direction side = player.getDirection().getClockWise();
+      int n = 0;
       for (ServantEntity s : mine) {
-         s.teleportTo(player.getX() + (s.getRandom().nextDouble() - 0.5), player.getY(), player.getZ() + (s.getRandom().nextDouble() - 0.5));
+         // dos dois lados de quem mandou, sem tapar a visao
+         double d = (n % 2 == 0 ? 1 : -1) * (3.0 + n / 2);
+         n++;
+         s.teleportTo(player.getX() + side.getStepX() * d, player.getY(), player.getZ() + side.getStepZ() * d);
          s.setOrder(ServantOrder.WORK_BUILD, player.blockPosition());
       }
    }

@@ -38,6 +38,12 @@ public class ShotDriver implements ClientModInitializer {
    private void look(int wait, float yaw, float pitch) {
       at(wait, () -> { mc.player.setYRot(yaw); mc.player.setXRot(pitch); mc.player.yBodyRot = yaw; mc.player.yHeadRot = yaw; });
    }
+   private void report(String when, ServerPlayer p) {
+      var all = com.pantheon.world.KingdomManager.getPlayerServants(p.serverLevel(), p.getUUID());
+      System.out.println("ShotDriver " + when + ": servos=" + all.size() + " presos=" + all.stream().filter(e -> e.isInWall()).count()
+         + " deus=" + com.pantheon.data.PantheonSavedData.get(p.server).getOrCreate(p.getUUID()).hasChosenGod);
+   }
+
    private void cam(int wait, CameraType type) { at(wait, () -> mc.options.setCameraType(type)); }
    private void shot(int wait, String name) {
       at(wait, () -> { mc.gui.getChat().clearMessages(false); Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), m -> {}); });
@@ -104,9 +110,15 @@ public class ShotDriver implements ClientModInitializer {
       at(5, () -> { mc.options.keyUse.setDown(true); mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND); });
       cam(5, CameraType.THIRD_PERSON_FRONT);
       shot(12, "07d-tridente-na-mao");
-      cam(1, CameraType.THIRD_PERSON_BACK);
+      cam(1, CameraType.FIRST_PERSON);
+      look(2, 0, 0);
       at(3, () -> mc.options.keyUse.setDown(false));
-      shot(4, "07e-tridente-voando");
+      cmd(4, "tick freeze");
+      cmd(3, "execute as @e[type=pantheon:thrown_weapon,limit=1] at @s run tp @p ~3 ~-1.5 ~ facing entity @s");
+      shot(10, "07e-tridente-voando");
+      cmd(3, "tick unfreeze");
+      cmd(3, "tp @s ~-3 ~ ~");
+      look(60, 0, 0);
       at(5, () -> mc.options.keyShift.setDown(false));
       cam(1, CameraType.FIRST_PERSON);
       cmd(30, "summon minecraft:husk ~ ~ ~8 {NoAI:1b,Health:200f,attributes:[{id:\"minecraft:generic.max_health\",base:200}]}");
@@ -120,14 +132,20 @@ public class ShotDriver implements ClientModInitializer {
       shot(30, "09-frutas");
       close(5);
       cmd(5, "item replace entity @s weapon.mainhand with pantheon:ambrosia");
+      at(2, () -> mc.options.hideGui = false);
       cam(5, CameraType.FIRST_PERSON);
       shot(20, "09b-fruta-vazio");
-      at(5, () -> server(p -> com.pantheon.world.StructureBuilder.startCastleBuild(p, com.pantheon.god.GodType.ETERNITY)));
-      at(700, () -> server(p -> System.out.println("SERVOS VIVOS APOS CASTELO: "
-         + com.pantheon.world.KingdomManager.getPlayerServants(p.serverLevel(), p.getUUID()).stream().filter(s -> s.isAlive()).count())));
+      // escolhe um deus de verdade, constroi e depois renuncia
+      at(5, () -> server(p -> com.pantheon.data.PantheonSavedData.get(p.server).setPlayerGod(p.getUUID(), com.pantheon.god.GodType.ETERNITY)));
+      look(5, 0, 0);
+      at(5, () -> server(p -> com.pantheon.network.PantheonNetwork.handleCommandAction(p, "build_castle")));
+      at(700, () -> server(p -> report("apos castelo", p)));
+      cmd(2, "tp @s ~ ~14 ~-14 0 30");
+      at(2, () -> { mc.player.getAbilities().flying = true; mc.player.onUpdateAbilities(); });
       shot(20, "10-castelo");
       at(5, () -> server(p -> com.pantheon.network.PantheonNetwork.handleCommandAction(p, "renounce")));
       at(20, () -> server(p -> com.pantheon.network.PantheonNetwork.handleCommandAction(p, "summon_3")));
+      at(20, () -> server(p -> report("apos renunciar", p)));
       shot(20, "11-humano");
       at(60, () -> mc.stop());
    }
