@@ -1,16 +1,16 @@
-[21:58:09] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
-[21:58:09] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
-[21:58:09] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
-[21:58:09] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
-[21:58:10] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
-[21:58:11] [Datafixer Bootstrap/INFO] (Minecraft) 226 Datafixer optimizations took 262 milliseconds
-[21:58:14] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[21:58:14] [Render thread/INFO] (Minecraft) Setting user: Player987
-[21:58:14] [Render thread/ERROR] (Minecraft) No data fixer registered for planet
-[21:58:14] [Render thread/ERROR] (Minecraft) No data fixer registered for void_arrow
-[21:58:14] [Render thread/INFO] (pantheon) Panteão Divino carregado com sucesso!
-[21:58:15] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
-[21:58:15] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[22:05:28] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[22:05:28] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[22:05:28] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
+[22:05:28] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
+[22:05:29] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[22:05:30] [Datafixer Bootstrap/INFO] (Minecraft) 226 Datafixer optimizations took 403 milliseconds
+[22:05:34] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[22:05:34] [Render thread/INFO] (Minecraft) Setting user: Player845
+[22:05:35] [Render thread/ERROR] (Minecraft) No data fixer registered for planet
+[22:05:35] [Render thread/ERROR] (Minecraft) No data fixer registered for void_arrow
+[22:05:35] [Render thread/INFO] (pantheon) Panteão Divino carregado com sucesso!
+[22:05:35] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[22:05:35] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
 	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?]
 	at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
 	at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
@@ -19,16 +19,20 @@
 		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar:?]
 		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
 --
-[21:58:20] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[22:05:44] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
 	at knot/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:116) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 --
-[21:59:45] [Render thread/INFO] (Minecraft) Stopping!
-[21:59:45] [Server thread/INFO] (Minecraft) Player987 lost connection: Disconnected
-[21:59:45] [Server thread/INFO] (Minecraft) Player987 left the game
-[21:59:45] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
-[21:59:45] [Server thread/INFO] (Minecraft) Stopping server
-[21:59:45] [Server thread/INFO] (Minecraft) Saving players
-[21:59:45] [Server thread/INFO] (Minecraft) Saving worlds
-[21:59:45] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[22:07:08] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver apos castelo: servos=3 presos=0 deus=true
+[22:07:10] [Render thread/INFO] (Minecraft) [System] [CHAT] ✦ You renounced your power and are human again.
+[22:07:11] [Render thread/INFO] (Minecraft) [System] [CHAT] ✦ You are a normal human. Eat a Void Heart to choose a god.
+[22:07:12] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver apos renunciar: servos=0 presos=0 deus=false
+[22:07:16] [Render thread/INFO] (Minecraft) Stopping!
+[22:07:16] [Server thread/INFO] (Minecraft) Player845 lost connection: Disconnected
+[22:07:16] [Server thread/INFO] (Minecraft) Player845 left the game
+[22:07:16] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[22:07:16] [Server thread/INFO] (Minecraft) Stopping server
+[22:07:16] [Server thread/INFO] (Minecraft) Saving players
+[22:07:16] [Server thread/INFO] (Minecraft) Saving worlds
+[22:07:16] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
