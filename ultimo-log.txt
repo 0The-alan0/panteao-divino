@@ -1,2 +1,17 @@
-BUILD SUCCESSFUL in 22s
-5 actionable tasks: 5 executed
+/home/runner/work/panteao-divino/panteao-divino/src/main/java/com/pantheon/client/GodArmor.java:89: error: cannot find symbol
+            eyes(pose, buffers, m.head, stack, g == GodType.ETERNITY);
+            ^
+  symbol:   method eyes(PoseStack,MultiBufferSource,ModelPart,ItemStack,boolean)
+--
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798515216259.json
+
+FAILURE: Build failed with an exception.
+--
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+--
+BUILD FAILED in 23s
+1 actionable task: 1 executed
