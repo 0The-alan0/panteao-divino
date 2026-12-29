@@ -1,0 +1,46 @@
+[03:48:48] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[03:48:48] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[03:48:48] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
+[03:48:48] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
+[03:48:49] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[03:48:51] [Datafixer Bootstrap/INFO] (Minecraft) 226 Datafixer optimizations took 381 milliseconds
+[03:48:56] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[03:48:56] [Render thread/INFO] (Minecraft) Setting user: Player307
+[03:48:56] [Render thread/ERROR] (Minecraft) No data fixer registered for planet
+[03:48:56] [Render thread/ERROR] (Minecraft) No data fixer registered for void_arrow
+[03:48:57] [Render thread/INFO] (pantheon) Panteão Divino carregado com sucesso!
+[03:48:57] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[03:48:57] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?]
+	at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+	at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+--
+		at knot/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+--
+[03:49:03] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+	at knot/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:116) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+--
+[03:49:06] [Render thread/ERROR] (Minecraft) Parsing error loading recipe pantheon:divine_scepter
+com.google.gson.JsonParseException: Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: pantheon:divine_scepter
+	at knot/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar:?]
+	at knot/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:62) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:35) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+--
+[03:49:06] [Render thread/ERROR] (Minecraft) Parsing error loading recipe pantheon:command_banner
+com.google.gson.JsonParseException: Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: pantheon:command_banner
+	at knot/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar:?]
+	at knot/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:62) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:35) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+--
+[03:49:45] [Render thread/INFO] (Minecraft) Stopping!
+[03:49:45] [Server thread/INFO] (Minecraft) Player307 lost connection: Disconnected
+[03:49:45] [Server thread/INFO] (Minecraft) Player307 left the game
+[03:49:45] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[03:49:46] [Server thread/INFO] (Minecraft) Stopping server
+[03:49:46] [Server thread/INFO] (Minecraft) Saving players
+[03:49:46] [Server thread/INFO] (Minecraft) Saving worlds
+[03:49:46] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
