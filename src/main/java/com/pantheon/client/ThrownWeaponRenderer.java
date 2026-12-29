@@ -18,14 +18,26 @@ import net.minecraft.world.phys.Vec3;
 
 public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeaponEntity> {
    private final ItemRenderer items;
+   private final net.minecraft.client.model.TridentModel trident;
 
    public ThrownWeaponRenderer(EntityRendererProvider.Context ctx) {
       super(ctx);
       this.items = ctx.getItemRenderer();
+      this.trident = new net.minecraft.client.model.TridentModel(ctx.bakeLayer(net.minecraft.client.model.geom.ModelLayers.TRIDENT));
    }
 
    @Override
    public void render(ThrownWeaponEntity entity, float yaw, float delta, PoseStack pose, MultiBufferSource buffers, int light) {
+      if (entity.getItem().getItem() instanceof GodWeaponItem w && w.god == GodType.ETERNITY) {
+         Vec3 m = entity.getDeltaMovement();
+         pose.pushPose();   // mesmo modelo e posicao do tridente vanilla
+         pose.mulPose(Axis.YP.rotationDegrees((float) Math.toDegrees(Mth.atan2(m.x, m.z)) - 90.0F));
+         pose.mulPose(Axis.ZP.rotationDegrees((float) Math.toDegrees(Math.atan2(m.y, m.horizontalDistance())) + 90.0F));
+         this.trident.renderToBuffer(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.endPortal()), light, OverlayTexture.NO_OVERLAY);
+         pose.popPose();
+         super.render(entity, yaw, delta, pose, buffers, light);
+         return;
+      }
       pose.pushPose();
       Vec3 v = entity.getDeltaMovement();
       GodType god = entity.getItem().getItem() instanceof GodWeaponItem w ? w.god : GodType.THOR;

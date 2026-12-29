@@ -8,6 +8,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 
 // Espada da Eternidade com o efeito do portal do End.
 final class CosmicRender {
+   private static net.minecraft.client.model.TridentModel trident;
+
    static void register() {
       // Amrita: fruta feita do mesmo vazio da Eternidade
       BuiltinItemRendererRegistry.INSTANCE.register(ModItems.AMBROSIA, (stack, mode, pose, buffers, light, overlay) -> {
@@ -26,6 +28,17 @@ final class CosmicRender {
       BuiltinItemRendererRegistry.INSTANCE.register(ModItems.ETERNITY_WEAPON, (stack, mode, pose, buffers, light, overlay) -> {
          VertexConsumer c = buffers.getBuffer(RenderType.endPortal());
          var bow = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+         if (bow != null && bow.value() == 2) {   // tridente vanilla com o efeito do Vazio
+            if (trident == null) {
+               trident = new net.minecraft.client.model.TridentModel(net.minecraft.client.Minecraft.getInstance()
+                  .getEntityModels().bakeLayer(net.minecraft.client.model.geom.ModelLayers.TRIDENT));
+            }
+            pose.pushPose();
+            pose.scale(1.0F, -1.0F, -1.0F);
+            trident.renderToBuffer(pose, c, light, overlay);
+            pose.popPose();
+            return;
+         }
          if (bow != null && bow.value() == 1) {   // arco e flecha vanilla, so com o efeito do Vazio
             var player = net.minecraft.client.Minecraft.getInstance().player;
             int ticks = player != null && player.getUseItem() == stack ? player.getTicksUsingItem() : 20;

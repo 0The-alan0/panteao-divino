@@ -148,13 +148,16 @@ public class GodWeaponItem extends SwordItem {
          return InteractionResultHolder.consume(stack);
       }
       boolean fly = this.god == GodType.THOR && player.isShiftKeyDown();
-      if (!fly && (!this.canThrow() || player.getCooldowns().isOnCooldown(this))) {
+      if (!fly && (!(this.canThrow() || this.god == GodType.ETERNITY) || player.getCooldowns().isOnCooldown(this))) {
          return InteractionResultHolder.pass(stack);
       }
       if (fly) {
          FLYING.add(player.getUUID());
       } else {
          FLYING.remove(player.getUUID());
+      }
+      if (this.god == GodType.ETERNITY) {   // mirando: vira tridente
+         stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(2));
       }
       player.startUsingItem(hand);
       return InteractionResultHolder.consume(stack);
@@ -197,6 +200,9 @@ public class GodWeaponItem extends SwordItem {
             level.playSound(null, user.blockPosition(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 0.7F);
          }
          return;
+      }
+      if (this.god == GodType.ETERNITY) {
+         stack.remove(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
       }
       if (FLYING.contains(user.getUUID())) {
          if (!level.isClientSide) {

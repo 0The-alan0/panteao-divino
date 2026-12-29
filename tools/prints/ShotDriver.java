@@ -99,6 +99,16 @@ public class ShotDriver implements ClientModInitializer {
       cam(1, CameraType.THIRD_PERSON_BACK);
       shot(3, "07c-flecha");
       cam(1, CameraType.FIRST_PERSON);
+      cmd(30, "item replace entity @s weapon.mainhand with pantheon:eternity_weapon");
+      at(5, () -> mc.options.keyShift.setDown(true));
+      at(5, () -> { mc.options.keyUse.setDown(true); mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND); });
+      cam(5, CameraType.THIRD_PERSON_FRONT);
+      shot(12, "07d-tridente-na-mao");
+      cam(1, CameraType.THIRD_PERSON_BACK);
+      at(3, () -> mc.options.keyUse.setDown(false));
+      shot(4, "07e-tridente-voando");
+      at(5, () -> mc.options.keyShift.setDown(false));
+      cam(1, CameraType.FIRST_PERSON);
       cmd(30, "summon minecraft:husk ~ ~ ~8 {NoAI:1b,Health:200f,attributes:[{id:\"minecraft:generic.max_health\",base:200}]}");
       look(5, 0, 10);
       at(5, () -> server(com.pantheon.god.GodPowers::castPlanets));
