@@ -1,10 +1,15 @@
-/home/runner/work/panteao-divino/panteao-divino/src/main/java/com/pantheon/client/GodArmor.java:89: error: cannot find symbol
-            eyes(pose, buffers, m.head, stack, g == GodType.ETERNITY);
-            ^
-  symbol:   method eyes(PoseStack,MultiBufferSource,ModelPart,ItemStack,boolean)
+/home/runner/work/panteao-divino/panteao-divino/src/main/java/com/pantheon/client/GodArmor.java:119: error: cannot find symbol
+   static void eyes(PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers,
+                    ^
+  symbol:   class PoseStack
+--
+/home/runner/work/panteao-divino/panteao-divino/src/main/java/com/pantheon/client/GodArmor.java:143: error: package PoseStack does not exist
+   private static void quad(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer c, float x0, float y0, float x1, float y1, float z, int rgb) {
+                                     ^
+2 errors
 --
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798515216259.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798515326526.json
 
 FAILURE: Build failed with an exception.
 --
@@ -13,5 +18,5 @@ Execution failed for task ':compileJava'.
 > Compilation failed; see the compiler error output for details.
 
 --
-BUILD FAILED in 23s
+BUILD FAILED in 15s
 1 actionable task: 1 executed
