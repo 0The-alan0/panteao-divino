@@ -1,5 +1,6 @@
 package com.pantheon.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.pantheon.god.GodType;
 import com.pantheon.item.ModItems;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
