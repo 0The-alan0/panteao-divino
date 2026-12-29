@@ -18,13 +18,26 @@ public class VoidArrowRenderer extends EntityRenderer<VoidArrowEntity> {
    @Override
    public void render(VoidArrowEntity e, float yaw, float delta, PoseStack pose, MultiBufferSource buffers, int light) {
       pose.pushPose();
-      pose.mulPose(Axis.YP.rotationDegrees(Mth.lerp(delta, e.yRotO, e.getYRot())));
-      pose.mulPose(Axis.XP.rotationDegrees(-Mth.lerp(delta, e.xRotO, e.getXRot())));
+      // mesmas transformacoes e formato da flecha vanilla
+      pose.mulPose(Axis.YP.rotationDegrees(Mth.lerp(delta, e.yRotO, e.getYRot()) - 90.0F));
+      pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(delta, e.xRotO, e.getXRot())));
+      pose.mulPose(Axis.XP.rotationDegrees(45.0F));
+      pose.scale(0.05625F, 0.05625F, 0.05625F);
+      pose.translate(-4.0F, 0.0F, 0.0F);
       var c = buffers.getBuffer(RenderType.endPortal());
-      Quads.box(pose.last(), c, -0.03F, -0.03F, -0.6F, 0.03F, 0.03F, 0.5F);
-      Quads.box(pose.last(), c, -0.1F, -0.02F, 0.35F, 0.1F, 0.02F, 0.6F);
-      Quads.box(pose.last(), c, -0.12F, -0.015F, -0.65F, 0.12F, 0.015F, -0.45F);
-      Quads.box(pose.last(), c, -0.015F, -0.12F, -0.65F, 0.015F, 0.12F, -0.45F);
+      String tex = "textures/entity/projectiles/arrow.png";
+      for (int[] p : VanillaShape.pixels(tex, 5, 5, 10)) {   // traseira
+         float z = -2 + p[0] * 0.8F, y = -2 + (p[1] - 5) * 0.8F;
+         Quads.box(pose.last(), c, -7.05F, y, z, -6.95F, y + 0.8F, z + 0.8F);
+      }
+      var shaft = VanillaShape.pixels(tex, 16, 0, 5);
+      for (int i = 0; i < 4; i++) {
+         pose.mulPose(Axis.XP.rotationDegrees(90.0F));
+         for (int[] p : shaft) {
+            float x = -8 + p[0], y = -2 + p[1] * 0.8F;
+            Quads.box(pose.last(), c, x, y, -0.05F, x + 1, y + 0.8F, 0.05F);
+         }
+      }
       pose.popPose();
    }
 

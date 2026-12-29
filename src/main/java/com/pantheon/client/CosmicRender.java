@@ -25,20 +25,19 @@ final class CosmicRender {
       });
       BuiltinItemRendererRegistry.INSTANCE.register(ModItems.ETERNITY_WEAPON, (stack, mode, pose, buffers, light, overlay) -> {
          VertexConsumer c = buffers.getBuffer(RenderType.endPortal());
-         pose.pushPose();
-         pose.translate(0.5F, 0.5F, 0.5F);
          var bow = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
-         if (bow != null && bow.value() == 1) {   // arco com flecha
-            for (int i = -5; i <= 5; i++) {
-               float y = i * 0.13F, z = -0.22F + i * i * 0.016F;
-               Quads.box(pose.last(), c, -0.05F, y - 0.075F, z - 0.05F, 0.05F, y + 0.075F, z + 0.05F);
+         if (bow != null && bow.value() == 1) {   // arco e flecha vanilla, so com o efeito do Vazio
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            int ticks = player != null && player.getUseItem() == stack ? player.getTicksUsingItem() : 20;
+            int stage = ticks >= 18 ? 2 : ticks >= 13 ? 1 : 0;
+            for (int[] px : VanillaShape.pixels("textures/item/bow_pulling_" + stage + ".png", 16, 0, 16)) {
+               float x = px[0] / 16F, y = (15 - px[1]) / 16F;
+               Quads.box(pose.last(), c, x, y, 7.5F / 16F, x + 1 / 16F, y + 1 / 16F, 8.5F / 16F);
             }
-            Quads.box(pose.last(), c, -0.008F, -0.66F, 0.18F, 0.008F, 0.66F, 0.196F);
-            Quads.box(pose.last(), c, -0.025F, -0.025F, -0.55F, 0.025F, 0.025F, 0.3F);
-            Quads.box(pose.last(), c, -0.08F, -0.015F, -0.66F, 0.08F, 0.015F, -0.5F);
-            pose.popPose();
             return;
          }
+         pose.pushPose();
+         pose.translate(0.5F, 0.5F, 0.5F);
          Quads.box(pose.last(), c, -0.09F, -0.15F, -0.035F, 0.09F, 0.95F, 0.035F);
          Quads.box(pose.last(), c, -0.055F, 0.95F, -0.025F, 0.055F, 1.1F, 0.025F);
          Quads.box(pose.last(), c, -0.3F, -0.22F, -0.07F, 0.3F, -0.13F, 0.07F);

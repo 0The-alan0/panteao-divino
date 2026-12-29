@@ -62,5 +62,13 @@
     0.5
    ]
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "custom_model_data": 1
+   },
+   "model": "pantheon:item/eternity_bow"
+  }
+ ]
 }

@@ -91,7 +91,14 @@ public class ShotDriver implements ClientModInitializer {
       at(5, () -> { mc.options.keyUse.setDown(true); mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND); });
       at(20, () -> mc.options.hideGui = false);
       shot(10, "07-arco");
+      cam(2, CameraType.THIRD_PERSON_FRONT);
+      look(2, 30, 0);
+      shot(8, "07b-arco-de-fora");
+      cam(2, CameraType.FIRST_PERSON);
       at(5, () -> mc.options.keyUse.setDown(false));
+      cam(1, CameraType.THIRD_PERSON_BACK);
+      shot(3, "07c-flecha");
+      cam(1, CameraType.FIRST_PERSON);
       cmd(30, "summon minecraft:husk ~ ~ ~8 {NoAI:1b,Health:200f,attributes:[{id:\"minecraft:generic.max_health\",base:200}]}");
       look(5, 0, 10);
       at(5, () -> server(com.pantheon.god.GodPowers::castPlanets));
