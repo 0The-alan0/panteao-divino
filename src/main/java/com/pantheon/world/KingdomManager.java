@@ -113,6 +113,19 @@ public class KingdomManager {
       player.displayClientMessage(Component.literal("✦ " + list.size() + " servo(s) foram dispensados.").withStyle(ChatFormatting.GRAY), true);
    }
 
+   public static void dismissServants(ServerPlayer player, int count) {
+      ServerLevel world = player.serverLevel();
+      int gone = 0;
+      for (ServantEntity s : getPlayerServants(world, player.getUUID())) {
+         if (gone < count && !s.isEnemy()) {
+            world.sendParticles(ParticleTypes.CLOUD, s.getX(), s.getY() + 1.0, s.getZ(), 8, 0.3, 0.4, 0.3, 0.02);
+            s.discard();
+            gone++;
+         }
+      }
+      player.displayClientMessage(Component.translatable("msg.pantheon.dismissed", gone).withStyle(ChatFormatting.GRAY), true);
+   }
+
    public static void launchKingdomAttack(ServerPlayer player, GodType playerGod) {
       ServerLevel world = player.serverLevel();
       PantheonSavedData data = PantheonSavedData.get(player.server);
@@ -275,7 +288,7 @@ public class KingdomManager {
       List<GodType> candidates = new ArrayList<>();
 
       for (GodType g : GodType.values()) {
-         if (g != playerGod && g != GodType.ETERNITY && (playerGod.domain.isAquatic() ? g.domain.isAquatic() || g == GodType.HADES : g.domain != playerGod.domain)) {
+         if (g != playerGod && !g.isCosmic() && (playerGod.domain.isAquatic() ? g.domain.isAquatic() || g == GodType.HADES : g.domain != playerGod.domain)) {
             candidates.add(g);
          }
       }

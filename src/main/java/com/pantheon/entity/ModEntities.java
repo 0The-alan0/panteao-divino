@@ -26,6 +26,14 @@ public class ModEntities {
       Builder.<ThrownWeaponEntity>of(ThrownWeaponEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(2).build()
    );
 
+   public static final EntityType<PlanetEntity> PLANET = Registry.register(
+      BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("pantheon", "planet"),
+      EntityType.Builder.<PlanetEntity>of(PlanetEntity::new, net.minecraft.world.entity.MobCategory.MISC)
+         .sized(1.6F, 1.6F).clientTrackingRange(8).updateInterval(1).build("planet"));
+   public static final EntityType<VoidArrowEntity> VOID_ARROW = Registry.register(
+      BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("pantheon", "void_arrow"),
+      EntityType.Builder.<VoidArrowEntity>of(VoidArrowEntity::new, net.minecraft.world.entity.MobCategory.MISC)
+         .sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(1).build("void_arrow"));
    public static final EntityType<EternityEntity> ETERNITY = Registry.register(
       BuiltInRegistries.ENTITY_TYPE,
       ResourceLocation.fromNamespaceAndPath("pantheon", "eternity"),

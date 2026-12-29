@@ -23,18 +23,34 @@ public class PantheonClientMod implements ClientModInitializer {
 
    private static String levels = "";
 
+   public static String vassals() {
+      int i = levels.indexOf('|');
+      return i < 0 ? "" : levels.substring(i + 1);
+   }
+
    public static int levelOf(GodType god) {
-      String[] parts = levels.split(",");
+      String[] parts = levels.split("\\|")[0].split(",");
       return god.ordinal() < parts.length && !parts[god.ordinal()].isEmpty() ? Integer.parseInt(parts[god.ordinal()]) : 1;
    }
 
-   public static boolean eternityUnlocked() {
+   public static boolean cosmosUnlocked() {
+      int n = 0;
       for (GodType g : GodType.values()) {
-         if (g != GodType.ETERNITY && levelOf(g) < 20) {
-            return false;
+         if (!g.isCosmic() && levelOf(g) >= 10) {
+            n++;
          }
       }
-      return true;
+      return n >= 3;
+   }
+
+   public static int levelTenCount() {
+      int n = 0;
+      for (GodType g : GodType.values()) {
+         if (!g.isCosmic() && levelOf(g) >= 10) {
+            n++;
+         }
+      }
+      return n;
    }
 
    public static void setLastKnownGod(GodType god) {
@@ -47,12 +63,14 @@ public class PantheonClientMod implements ClientModInitializer {
       EntityRendererRegistry.register(ModEntities.SERVANT, ServantEntityRenderer::new);
       EntityRendererRegistry.register(ModEntities.SEAT, NoopRenderer::new);
       EntityRendererRegistry.register(ModEntities.THROWN_WEAPON, ThrownWeaponRenderer::new);
+      EntityRendererRegistry.register(ModEntities.VOID_ARROW, VoidArrowRenderer::new);
+      EntityRendererRegistry.register(ModEntities.PLANET, PlanetRenderer::new);
       EntityRendererRegistry.register(ModEntities.ETERNITY, EternityRenderer::new);
       EntityRendererRegistry.register(ModEntities.EFFECT, EffectRenderer::new);
       CosmicRender.register();
       GodArmor.registerAll();
       EntityRendererRegistry.register(ModEntities.CITIZEN, CitizenRenderer::new);
-      openGodsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.open_gods", Type.KEYSYM, 71, "key.categories.pantheon"));
+      openGodsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.second_power", Type.KEYSYM, 71, "key.categories.pantheon"));
       openCommandsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.open_commands", Type.KEYSYM, 72, "key.categories.pantheon"));
       summonKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.summon_servants", Type.KEYSYM, 82, "key.categories.pantheon"));
       powerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.use_power", Type.KEYSYM, 88, "key.categories.pantheon"));
@@ -65,7 +83,9 @@ public class PantheonClientMod implements ClientModInitializer {
          lastConquered = payload.conquered();
          levels = payload.levels();
          context.client().execute(() -> {
-            if ("gods".equals(payload.screenName())) {
+            if ("grimoire".equals(payload.screenName())) {
+               context.client().setScreen(new GrimoireScreen(lastKnownGod, lastConquered));
+            } else if ("gods".equals(payload.screenName())) {
                context.client().setScreen(new GodSelectionScreen(lastKnownGod, lastConquered));
             } else {
                context.client().setScreen(new CommandMenuScreen(lastKnownGod, lastConquered));
@@ -75,11 +95,11 @@ public class PantheonClientMod implements ClientModInitializer {
       ClientTickEvents.END_CLIENT_TICK.register((EndTick)client -> {
          if (client.player != null) {
             while (openGodsKey.consumeClick()) {
-               ClientPlayNetworking.send(new PantheonNetwork.CommandActionPayload("go_eternity"));
+               ClientPlayNetworking.send(new PantheonNetwork.CommandActionPayload("second_power"));
             }
 
             while (openCommandsKey.consumeClick()) {
-               client.setScreen(new CommandMenuScreen(lastKnownGod, lastConquered));
+               ClientPlayNetworking.send(new PantheonNetwork.CommandActionPayload("open_menu"));
             }
 
             while (summonKey.consumeClick()) {

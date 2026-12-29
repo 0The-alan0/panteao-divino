@@ -24,6 +24,7 @@ G={'anubis':((40,36,52),(226,176,48),(150,70,220),'ears','Anúbis'),
 'hades':((34,30,44),(100,80,140),(80,235,200),'crown','Hades'),
 'ares':((140,30,30),(120,122,134),(255,60,40),'crest','Ares'),
 'guard':((170,140,70),(225,230,240),(60,140,255),'crest','Guarda de Asgard'),
+'galacton':((92,40,140),(70,80,180),(255,110,255),'crest','Galacton'),
 'eternity':((24,16,58),(120,110,220),(255,255,255),'halo','Eternidade'),
 'skadi':((96,128,160),(232,240,248),(130,220,255),'hood','Skadi'),
 'quione':((180,224,244),(250,252,255),(90,170,255),'crown','Quione'),
@@ -128,7 +129,7 @@ kinds=['spear','axe','sword','hammer','staff']
 capn={'anubis':('Cajado do Embalsamador','staff'),'seth':('Machado das Dunas','axe'),'khonshu':('Lâminas do Crescente','sword'),'artemis':('Lança da Caçadora','spear'),
 'ra':('Martelo Solar','hammer'),'apolo':('Cajado da Aurora','staff'),'poseidon':('Lança de Coral','spear'),'sobek':('Machado de Presas','axe'),'zeus':('Cajado do Olimpo','staff'),
 'thor':('Machado da Tempestade','axe'),'odin':('Espada dos Einherjar','sword'),'loki':('Cetro da Ilusão','staff'),'hades':('Lança das Almas','spear'),'ares':('Martelo de Guerra','hammer'),'eternity':('Lâmina das Estrelas','sword'),'skadi':('Machado da Geleira','axe'),'quione':('Cajado da Nevasca','staff'),'boreas':('Lança do Vento Norte','spear'),
-'atena':('Espada da Estratégia','sword'),'hermes':('Cajado do Mensageiro','staff'),'hefesto':('Machado da Forja','axe')}
+'atena':('Espada da Estratégia','sword'),'galacton':('Lâmina do Arauto','spear'),'hermes':('Cajado do Mensageiro','staff'),'hefesto':('Machado da Forja','axe')}
 def weapon(base,trim,gem,kind):
     im=Image.new('RGBA',(32,32)); d=ImageDraw.Draw(im); o=sh(base,.3)
     def line(a,b,c,w): d.line([a,b],fill=o,width=w+2); d.line([a,b],fill=c,width=w)
@@ -152,6 +153,7 @@ js('models/item/eternity_weapon.json',{"parent":"minecraft:item/handheld","textu
 lang['item.pantheon.eternity_weapon']='Cetro da Eternidade'
 lang['entity.pantheon.eternity']='Eternidade'
 for g,(n,k) in {'skadi':('Lança de Gelo de Skadi','spear'),'quione':('Cetro da Neve','staff'),'boreas':('Lâmina do Vento Gélido','sword'),
+ 'galacton':('Devorador','staff'),
  'atena':('Lança de Atena','spear'),'hermes':('Caduceu','staff'),'hefesto':('Martelo da Forja','hammer')}.items():
     base,trim,gem=G[g][:3]
     save(weapon(base if g!='atena' else (210,200,170),trim,gem,k),f'textures/item/{g}_weapon.png')

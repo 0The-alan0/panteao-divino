@@ -38,6 +38,10 @@ public class PantheonSavedData extends SavedData {
       this.setDirty();
    }
 
+   public java.util.Collection<PlayerData> everyone() {
+      return this.players.values();
+   }
+
    public GodType getPlayerGod(UUID uuid) {
       return this.getOrCreate(uuid).god;
    }
@@ -73,6 +77,10 @@ public class PantheonSavedData extends SavedData {
          }
          d.returnDim = p.getString("ReturnDim");
          d.servantOf = p.getString("ServantOf");
+         d.eye = p.getInt("Eye");
+         d.master = p.getString("Master");
+         d.captain = p.getBoolean("Captain");
+         d.name = p.getString("Name");
          d.returnX = p.getDouble("ReturnX");
          d.returnY = p.getDouble("ReturnY");
          d.returnZ = p.getDouble("ReturnZ");
@@ -107,6 +115,10 @@ public class PantheonSavedData extends SavedData {
          }
          p.putString("ReturnDim", d.returnDim);
          p.putString("ServantOf", d.servantOf);
+         p.putInt("Eye", d.eye);
+         p.putString("Master", d.master);
+         p.putBoolean("Captain", d.captain);
+         p.putString("Name", d.name);
          p.putDouble("ReturnX", d.returnX);
          p.putDouble("ReturnY", d.returnY);
          p.putDouble("ReturnZ", d.returnZ);
@@ -130,19 +142,25 @@ public class PantheonSavedData extends SavedData {
       public final int[] xp = new int[GodType.values().length];
       public String returnDim = "";
       public String servantOf = "";
+      public int eye = 0;
+      public String master = "";
+      public boolean captain = false;
+      public String name = "";
       public double returnX, returnY, returnZ;
 
       public int level(GodType g) {
          return Math.max(1, this.levels[g.ordinal()]);
       }
 
-      public boolean allMaxed() {
+      // Cosmos: pelo menos 3 deuses no nivel 10
+      public boolean cosmosUnlocked() {
+         int n = 0;
          for (GodType g : GodType.values()) {
-            if (g != GodType.ETERNITY && this.level(g) < 20) {
-               return false;
+            if (!g.isCosmic() && this.level(g) >= 10) {
+               n++;
             }
          }
-         return true;
+         return n >= 3;
       }
    }
 }

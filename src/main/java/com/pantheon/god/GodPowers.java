@@ -44,8 +44,12 @@ public class GodPowers {
 
    public static void applyPassiveBuffs(ServerPlayer player, GodType god) {
       if (god != null) {
+         var scale = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+         if (scale != null) {
+            scale.setBaseValue(god == GodType.GALACTON ? 2.5 : 1.0);
+         }
          int dur = 280;
-         boolean flies = god == GodType.ZEUS || god == GodType.KHONSHU || god == GodType.RA || god == GodType.APOLO || god == GodType.ETERNITY
+         boolean flies = god == GodType.ZEUS || god == GodType.KHONSHU || god == GodType.RA || god == GodType.APOLO || god.isCosmic()
             || god == GodType.HERMES || god == GodType.BOREAS;
          if (!player.isCreative() && !player.isSpectator() && player.getAbilities().mayfly != flies) {
             player.getAbilities().mayfly = flies;
@@ -81,6 +85,11 @@ public class GodPowers {
             case HEFESTO:
                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
                player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, dur, 0, true, false));
+               break;
+            case GALACTON:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 3, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, dur, 7, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 2, true, false));
                break;
             case ETERNITY:
                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 4, true, false));
@@ -166,6 +175,10 @@ public class GodPowers {
 
    public static void castActivePower(ServerPlayer player, GodType god) {
       PowerFx.start(player, god, com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).level(god));
+      if (god == GodType.GALACTON) {
+         devour(player);
+         return;
+      }
       if (god == GodType.ETERNITY) {
          bigBang(player);
          return;
@@ -397,7 +410,7 @@ public class GodPowers {
             player.displayClientMessage(Component.literal("⚔ Ares soltou o Grito de Guerra! Exército imparável!").withStyle(ChatFormatting.RED), true);
       }
 
-      player.getCooldowns().addCooldown(ModItems.DIVINE_SCEPTER, god.cooldownTicks);
+      
    }
 
    private static void newGodPower(ServerPlayer player, GodType god) {
@@ -435,7 +448,7 @@ public class GodPowers {
       world.sendParticles(cloud, player.getX(), player.getY() + 1.5, player.getZ(), 200, 6.0, 1.5, 6.0, 0.05);
       world.playSound(null, player.blockPosition(), god.domain == com.pantheon.god.GodDomain.WINTER ? SoundEvents.GLASS_BREAK : SoundEvents.FIRECHARGE_USE,
          SoundSource.PLAYERS, 1.2F, 0.7F);
-      player.getCooldowns().addCooldown(ModItems.DIVINE_SCEPTER, god.cooldownTicks);
+      
    }
 
    private static void bigBang(ServerPlayer player) {
@@ -448,7 +461,57 @@ public class GodPowers {
       player.heal(player.getMaxHealth());
       world.sendParticles(ParticleTypes.EXPLOSION_EMITTER, player.getX(), player.getY() + 6.0, player.getZ(), 1, 0, 0, 0, 0);
       world.playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 1.0F, 1.0F);
-      player.getCooldowns().addCooldown(ModItems.DIVINE_SCEPTER, GodType.ETERNITY.cooldownTicks);
+      
+   }
+
+   private static void devour(ServerPlayer player) {
+      ServerLevel world = player.serverLevel();
+      for (LivingEntity t : enemies(player, 24.0)) {
+         Vec3 pull = player.position().subtract(t.position()).normalize().scale(1.6);
+         t.push(pull.x, 0.5, pull.z);
+         t.hurtMarked = true;
+         t.hurt(world.damageSources().indirectMagic(player, player), 40.0F);
+         player.heal(6.0F);
+         world.sendParticles(ParticleTypes.REVERSE_PORTAL, t.getX(), t.getY() + 1.0, t.getZ(), 60, 0.3, 0.8, 0.3, 0.2);
+      }
+      world.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.6F, 0.6F);
+   }
+
+   private static List<LivingEntity> enemies(ServerPlayer player, double range) {
+      return player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range),
+         e -> e != player && e.isAlive() && (e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof ServantEntity s && s.isEnemy()));
+   }
+
+   // Segundo poder da Eternidade: os quatro planetas, um atras do outro.
+   private static final Map<UUID, Long> PLANET_COOLDOWN = new HashMap<>();
+   private static final Map<UUID, Integer> VOLLEY = new HashMap<>();
+
+   public static void castPlanets(ServerPlayer player) {
+      long now = player.level().getGameTime();
+      if (now < PLANET_COOLDOWN.getOrDefault(player.getUUID(), 0L)) {
+         return;
+      }
+      PLANET_COOLDOWN.put(player.getUUID(), now + 100L);
+      VOLLEY.put(player.getUUID(), 0);
+   }
+
+   public static void tickPlanets(net.minecraft.server.MinecraftServer server) {
+      for (var it = VOLLEY.entrySet().iterator(); it.hasNext(); ) {
+         var e = it.next();
+         ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+         int age = e.getValue();
+         if (p == null || age > 24) {
+            it.remove();
+            continue;
+         }
+         if (age % 8 == 0) {
+            var planet = new com.pantheon.entity.PlanetEntity(p.level(), p, age / 8);
+            planet.shootFromRotation(p, p.getXRot(), p.getYRot(), 0.0F, 1.8F, 0.5F);
+            p.level().addFreshEntity(planet);
+            p.level().playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.0F, 1.4F);
+         }
+         e.setValue(age + 1);
+      }
    }
 
    private static void pushOut(Vec3 origin, LivingEntity target, double horiz, double vert) {

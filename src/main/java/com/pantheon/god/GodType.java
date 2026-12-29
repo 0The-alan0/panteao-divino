@@ -171,6 +171,10 @@ public enum GodType {
    ETERNITY(
       "eternity", "Eternidade", GodDomain.COSMIC, "O Ser que contém o Universo",
       "Big Bang (atinge tudo ao redor e cura você)", "Fragmento Estelar", "Voo, força e proteção cósmicas", 100
+   ),
+   GALACTON(
+      "galacton", "Galacton", GodDomain.COSMIC, "O Devorador de Mundos",
+      "Fome Cósmica (puxa e devora a vida dos inimigos)", "Arauto do Vazio", "Gigante, força e voo", 120
    );
 
    public final String id;
@@ -191,6 +195,34 @@ public enum GodType {
       this.servantName = servantName;
       this.passiveDesc = passiveDesc;
       this.cooldownTicks = cooldownTicks;
+   }
+
+   public boolean isCosmic() {
+      return this == ETERNITY || this == GALACTON;
+   }
+
+   public net.minecraft.network.chat.MutableComponent title1() {
+      return tr("name");
+   }
+
+   public net.minecraft.network.chat.MutableComponent title() {
+      return tr("title");
+   }
+
+   public net.minecraft.network.chat.MutableComponent power() {
+      return tr("power");
+   }
+
+   public net.minecraft.network.chat.MutableComponent passive() {
+      return tr("passive");
+   }
+
+   public net.minecraft.network.chat.MutableComponent servant() {
+      return tr("servant");
+   }
+
+   private net.minecraft.network.chat.MutableComponent tr(String what) {
+      return net.minecraft.network.chat.Component.translatable("god.pantheon." + this.id + "." + what);
    }
 
    public static GodType fromId(String id) {

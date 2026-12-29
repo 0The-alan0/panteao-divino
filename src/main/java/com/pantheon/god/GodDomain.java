@@ -178,6 +178,10 @@ public enum GodDomain {
       this.gatherItem = gatherItem;
    }
 
+   public net.minecraft.network.chat.MutableComponent title() {
+      return net.minecraft.network.chat.Component.translatable("domain.pantheon." + this.id);
+   }
+
    public ResourceLocation servantTexture() {
       return ResourceLocation.fromNamespaceAndPath("pantheon", "textures/entity/servant_" + this.id + ".png");
    }

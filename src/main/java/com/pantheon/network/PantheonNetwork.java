@@ -41,11 +41,11 @@ public class PantheonNetwork {
                      GodType god = GodType.fromId(payload.godId());
                      if (god != null) {
                         if (!player.isCreative() && player.level().dimension() != EternityRealm.KEY) {
-                           player.displayClientMessage(Component.literal("✦ Só a Eternidade pode mudar o seu deus. Aperte [G] para ir até ela.").withStyle(ChatFormatting.RED), false);
+                           player.displayClientMessage(Component.literal("✦ Só a Eternidade pode mudar o seu deus. Coma um Coração do Vazio para ir até ela.").withStyle(ChatFormatting.RED), false);
                            return;
                         }
                         PantheonSavedData.PlayerData chosen = PantheonSavedData.get(context.server()).getOrCreate(player.getUUID());
-                        if (god == GodType.ETERNITY && !player.isCreative() && !chosen.allMaxed()) {
+                        if (god.isCosmic() && !player.isCreative() && !chosen.cosmosUnlocked()) {
                            return;
                         }
 
@@ -107,7 +107,50 @@ public class PantheonNetwork {
 
    public static void openCommandScreen(ServerPlayer player) {
       PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
-      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("commands", pd.god.id, pd.kingdomsConquered, levels(pd)));
+      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("commands", pd.god.id, pd.kingdomsConquered, levels(pd) + "|" + vassals(player)));
+   }
+
+   public static void openGrimoire(ServerPlayer player) {
+      PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
+      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("grimoire", pd.god.id, pd.kingdomsConquered, levels(pd)));
+   }
+
+   private static String vassals(ServerPlayer player) {
+      StringBuilder out = new StringBuilder();
+      for (PantheonSavedData.PlayerData d : PantheonSavedData.get(player.server).everyone()) {
+         if (d.master.equals(player.getUUID().toString()) && !d.name.isEmpty()) {
+            out.append(d.name).append(':').append(d.captain ? 1 : 0).append(',');
+         }
+      }
+      return out.toString();
+   }
+
+   private static void actionWithArgument(ServerPlayer player, String action) {
+      PantheonSavedData data = PantheonSavedData.get(player.server);
+      PantheonSavedData.PlayerData pd = data.getOrCreate(player.getUUID());
+      String arg = action.substring(action.indexOf('_') + 1);
+      if (action.startsWith("eye_")) {
+         pd.eye = Math.max(0, Math.min(5, Integer.parseInt(arg)));
+         var head = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+         if (ModItems.isGodArmor(head)) {
+            head.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(pd.eye));
+         }
+      } else if (action.startsWith("dismiss_")) {
+         KingdomManager.dismissServants(player, Math.max(1, Math.min(10, Integer.parseInt(arg))));
+      } else {
+         for (PantheonSavedData.PlayerData d : data.everyone()) {
+            if (d.master.equals(player.getUUID().toString()) && d.name.equals(arg)) {
+               if (action.startsWith("role_")) {
+                  d.captain = !d.captain;
+               } else {
+                  d.master = "";
+                  d.servantOf = "";
+               }
+            }
+         }
+         openCommandScreen(player);
+      }
+      data.setDirty();
    }
 
    private static String levels(PantheonSavedData.PlayerData pd) {
@@ -122,22 +165,25 @@ public class PantheonNetwork {
       PantheonSavedData data = PantheonSavedData.get(player.server);
       PantheonSavedData.PlayerData pd = data.getOrCreate(player.getUUID());
       GodType god = pd.god;
+      if (action.matches("(eye|dismiss|role|kick)_.+")) {
+         actionWithArgument(player, action);
+         return;
+      }
       switch (action) {
+         case "open_menu":
+            openCommandScreen(player);
+            break;
          case "cast_power":
             if (!pd.hasChosenGod && !player.isCreative()) {
-               player.displayClientMessage(Component.literal("✦ Escolha um deus primeiro com o Tomo do Panteão!").withStyle(ChatFormatting.YELLOW), true);
+               player.displayClientMessage(Component.literal("✦ Escolha um deus primeiro: coma um Coração do Vazio.").withStyle(ChatFormatting.YELLOW), true);
                return;
             }
 
             GodPowers.tryCastActivePower(player, god);
             break;
-         case "go_eternity":
-            if (player.isCreative()) {
-               EternityRealm.enter(player);
-            } else if (player.getInventory().clearOrCountMatchingItems(x -> x.is(com.pantheon.item.ModItems.HEART), 1, player.inventoryMenu.getCraftSlots()) > 0) {
-               EternityRealm.enter(player);
-            } else {
-               player.displayClientMessage(Component.literal("✦ Você precisa comer um Coração do Vazio para ver a Eternidade."), false);
+         case "second_power":
+            if (pd.hasChosenGod && god == GodType.ETERNITY) {
+               GodPowers.castPlanets(player);
             }
             break;
          case "summon_captain":

@@ -1,4 +1,7 @@
 exec(open('tools/artes.py').read())
+import sys
+sys.path.insert(0,'tools')
+from frutas import fruit
 import colorsys, glob, sys
 sys.path.insert(0,'tools')
 from pixel import tone, cloth as fold, blob, polish
@@ -70,7 +73,7 @@ def rot(c,deg,dv=1.0):
 ICONS=ICON
 food={'anubis':'Tâmaras do Além','seth':'Pimenta das Dunas','khonshu':'Fruto do Crescente','artemis':'Amoras da Caçada','ra':'Figo Solar','apolo':'Louros de Mel',
  'poseidon':'Pérola Comestível','sobek':'Fruto do Nilo','zeus':'Néctar do Olimpo','thor':'Hidromel do Trovão','odin':'Maçã de Idunn','loki':'Fruto da Trapaça',
- 'hades':'Romã do Submundo','ares':'Carne de Batalha','skadi':'Baga da Geleira','quione':'Cristal de Neve Doce','boreas':'Pêssego do Vento Norte','atena':'Azeitona da Sabedoria','hermes':'Uvas Aladas','hefesto':'Pão da Forja'}
+ 'galacton':'Núcleo de Mundo','hades':'Romã do Submundo','ares':'Carne de Batalha','skadi':'Baga da Geleira','quione':'Cristal de Neve Doce','boreas':'Pêssego do Vento Norte','atena':'Azeitona da Sabedoria','hermes':'Uvas Aladas','hefesto':'Pão da Forja'}
 kinds=['sword','spear','axe','hammer','staff']
 nomes={'helmet':'Elmo','chestplate':'Peitoral','leggings':'Calças','boots':'Botas'}
 for i,(g,(base,trim,gem,helm,nome)) in enumerate(G.items()):
@@ -95,14 +98,7 @@ for i,(g,(base,trim,gem,helm,nome)) in enumerate(G.items()):
             save(im,f'textures/item/servant_{g}_{piece}.png')
             js(f'models/item/servant_{g}_{piece}.json',{"parent":"minecraft:item/generated","textures":{"layer0":f"pantheon:item/servant_{g}_{piece}"}})
             lang[f'item.pantheon.servant_{g}_{piece}']=f'{nomes[piece]} de Servo de {nome}'
-        fr=Image.new('RGBA',(16,16)); d=ImageDraw.Draw(fr)
-        fc=rot(gem,(i*47)%70-35)
-        shape=i%3
-        if shape==0: d.ellipse([3,5,12,14],fill=sh(fc,1),outline=sh(fc,.4))
-        elif shape==1:
-            for cx,cy in((6,7),(10,7),(8,10),(5,11),(11,11),(8,13)): d.ellipse([cx-2,cy-2,cx+2,cy+2],fill=sh(fc,1),outline=sh(fc,.4))
-        else: d.polygon([(8,3),(13,9),(8,14),(3,9)],fill=sh(fc,1),outline=sh(fc,.4))
-        d.point([(6,8),(7,7)],fill=(255,255,255,255)); d.line([8,5,10,1],fill=sh(trim,1)); d.point((11,3),fill=(90,170,70,255))
+        fr=fruit(g)
         save(fr,f'textures/item/food_{g}.png'); js(f'models/item/food_{g}.json',{"parent":"minecraft:item/generated","textures":{"layer0":f"pantheon:item/food_{g}"}})
         lang[f'item.pantheon.food_{g}']=food[g]
     # moradores: 3 variacoes de roupa por deus
@@ -133,4 +129,4 @@ js('models/item/heart.json',{"parent":"minecraft:item/generated","textures":{"la
 
 # acabamento dos icones
 for f in glob.glob(R+'textures/item/*.png'):
-    if not f.endswith('_3d.png') and not f.endswith('heart.png'): polish(f)
+    if not f.endswith('_3d.png') and not f.endswith('heart.png') and '/food_' not in f: polish(f)

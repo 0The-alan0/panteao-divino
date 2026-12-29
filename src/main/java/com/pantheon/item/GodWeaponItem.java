@@ -122,6 +122,14 @@ public class GodWeaponItem extends SwordItem {
       return super.hurtEnemy(stack, target, attacker);
    }
 
+   // se o arco foi interrompido, volta a ser espada
+   @Override
+   public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+      if (this.god == GodType.ETERNITY && entity instanceof LivingEntity l && l.getUseItem() != stack && !level.isClientSide) {
+         stack.remove(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+      }
+   }
+
    private boolean canThrow() {
       return this.god == GodType.THOR || this.god == GodType.POSEIDON || this.god == GodType.ODIN
          || this.god == GodType.ZEUS || this.god == GodType.KHONSHU || this.god == GodType.SKADI
@@ -134,6 +142,11 @@ public class GodWeaponItem extends SwordItem {
    @Override
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack stack = player.getItemInHand(hand);
+      if (this.god == GodType.ETERNITY && !player.isShiftKeyDown()) {
+         stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(1));
+         player.startUsingItem(hand);
+         return InteractionResultHolder.consume(stack);
+      }
       boolean fly = this.god == GodType.THOR && player.isShiftKeyDown();
       if (!fly && (!this.canThrow() || player.getCooldowns().isOnCooldown(this))) {
          return InteractionResultHolder.pass(stack);
@@ -154,6 +167,10 @@ public class GodWeaponItem extends SwordItem {
 
    @Override
    public UseAnim getUseAnimation(ItemStack stack) {
+      if (this.god == GodType.ETERNITY) {
+         var mode = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+         return mode != null && mode.value() == 1 ? UseAnim.BOW : UseAnim.SPEAR;
+      }
       return this.canThrow() ? UseAnim.SPEAR : UseAnim.NONE;
    }
 
@@ -170,13 +187,24 @@ public class GodWeaponItem extends SwordItem {
 
    @Override
    public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
+      var mode = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+      if (this.god == GodType.ETERNITY && mode != null && mode.value() == 1) {
+         stack.remove(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+         if (!level.isClientSide && this.getUseDuration(stack, user) - remaining >= 5) {
+            var arrow = new com.pantheon.entity.VoidArrowEntity(level, user, false);
+            arrow.shootFromRotation(user, user.getXRot(), user.getYRot(), 0.0F, 3.0F, 0.0F);
+            level.addFreshEntity(arrow);
+            level.playSound(null, user.blockPosition(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 0.7F);
+         }
+         return;
+      }
       if (FLYING.contains(user.getUUID())) {
          if (!level.isClientSide) {
             user.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
          }
          return;
       }
-      if (!(user instanceof Player player) || !this.canThrow() || this.getUseDuration(stack, user) - remaining < 6) {
+      if (!(user instanceof Player player) || !(this.canThrow() || this.god == GodType.ETERNITY) || this.getUseDuration(stack, user) - remaining < 6) {
          return;
       }
       if (!level.isClientSide) {

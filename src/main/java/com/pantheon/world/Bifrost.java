@@ -89,7 +89,7 @@ public final class Bifrost {
             pd.returnZ = trip.from.z;
             data.setDirty();
          }
-         at = new Vec3(0.5, Realms.floor(dest) + 1, dest == GodType.ETERNITY ? 6.5 : 38.5);
+         at = new Vec3(0.5, Realms.floor(dest) + 1, dest.isCosmic() ? 6.5 : 38.5);
          yaw = 180.0F;
       } else {
          world = server.overworld();

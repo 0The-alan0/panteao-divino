@@ -22,14 +22,13 @@ public class PantheonTomeItem extends Item {
 
    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
       if (!world.isClientSide && user instanceof ServerPlayer serverPlayer) {
-         serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.literal("✦ Coma um Coração do Vazio para encontrar a Eternidade."), false);
+         PantheonNetwork.openGrimoire(serverPlayer);
       }
 
       return InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), world.isClientSide);
    }
 
    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-      tooltip.add(Component.literal("O caminho começa no Coração do Vazio").withStyle(ChatFormatting.GOLD));
-      tooltip.add(Component.literal("Ou aperte a tecla [G]").withStyle(ChatFormatting.GRAY));
+      tooltip.add(Component.translatable("item.pantheon.pantheon_tome.tip").withStyle(ChatFormatting.GOLD));
    }
 }

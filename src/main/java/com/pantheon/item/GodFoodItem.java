@@ -46,6 +46,13 @@ public class GodFoodItem extends Item {
          } else if (pd.god != this.god) {
             time = 400;
          }
+         for (ServerPlayer god : p.server.getPlayerList().getPlayers()) {
+            PantheonSavedData.PlayerData gd = data.getOrCreate(god.getUUID());
+            if (god != p && gd.hasChosenGod && gd.god == this.god && god.level() == p.level() && god.distanceTo(p) < 32) {
+               com.pantheon.world.Duels.challenge(god, p, this.god);
+               break;
+            }
+         }
          p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, time, pd.hasChosenGod ? 1 : 3));
          p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, time, pd.hasChosenGod ? 0 : 2));
          p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, time, 1));
@@ -60,16 +67,13 @@ public class GodFoodItem extends Item {
       if (!(target instanceof Villager || target instanceof CitizenEntity)) {
          return InteractionResult.PASS;
       }
-      if (target.level() instanceof ServerLevel world) {
-         ServantEntity s = ModEntities.SERVANT.create(world);
-         if (s != null) {
-            s.moveTo(target.getX(), target.getY(), target.getZ(), target.getYRot(), 0.0F);
-            s.configure(this.god, player.getUUID(), false, false);
-            world.addFreshEntity(s);
-            world.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, s.getX(), s.getY() + 1.0, s.getZ(), 50, 0.4, 0.8, 0.4, 0.3);
-            target.discard();
-            stack.shrink(1);
+      if (player instanceof ServerPlayer giver) {
+         PantheonSavedData.PlayerData pd = PantheonSavedData.get(giver.server).getOrCreate(giver.getUUID());
+         if (!pd.hasChosenGod || pd.god != this.god) {
+            return InteractionResult.PASS;
          }
+         com.pantheon.world.Duels.challenge(giver, target, this.god);
+         stack.shrink(1);
       }
       return InteractionResult.sidedSuccess(player.level().isClientSide);
    }

@@ -50,25 +50,34 @@ public class PantheonMod implements ModInitializer {
                   pd.starterKitGiven = true;
                   data.setDirty();
                   player.getInventory().add(new ItemStack(ModItems.HEART));
-                  player.getInventory().add(new ItemStack(ModItems.DIVINE_SCEPTER));
-                  player.getInventory().add(new ItemStack(ModItems.COMMAND_BANNER));
+                  player.getInventory().add(new ItemStack(ModItems.PANTHEON_TOME));
                   player.displayClientMessage(
                      Component.literal("✦ Bem-vindo ao Panteão Divino!").withStyle(new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD}), false
                   );
                   player.displayClientMessage(
-                     Component.literal("  Use o Tomo do Panteão (ou aperte G) para escolher qual deus você quer ser!").withStyle(ChatFormatting.YELLOW), false
+                     Component.literal("  Abra o Grimório do Panteão para aprender tudo sobre o mod.").withStyle(ChatFormatting.YELLOW), false
                   );
                   player.displayClientMessage(
-                     Component.literal("  Use o Cetro Divino para poderes, ou aperte H para comandar servos, construir e guerrear!")
+                     Component.literal("  Aperte X para poderes e H para comandar servos.")
                         .withStyle(ChatFormatting.AQUA),
                      false
                   );
                }
             }
          );
+      // tira os quadros que a 1.7.0 pendurou na Lua
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+         String dim = world.dimension().location().getPath();
+         if (entity instanceof net.minecraft.world.entity.decoration.Painting p && (dim.equals("world_khonshu") || dim.equals("world_artemis"))
+               && p.getVariant().unwrapKey().map(k -> k.location().getNamespace().equals("pantheon")).orElse(false)) {
+            world.getServer().tell(new net.minecraft.server.TickTask(world.getServer().getTickCount() + 1, p::discard));
+         }
+      });
       ServerTickEvents.END_SERVER_TICK.register((EndTick)server -> {
          StructureBuilder.tick(server);
          com.pantheon.god.PowerFx.tick();
+         GodPowers.tickPlanets(server);
+         com.pantheon.world.Duels.tick(server);
          com.pantheon.world.Bifrost.tick(server);
          if (++this.buffTickCounter >= 80) {
             this.buffTickCounter = 0;

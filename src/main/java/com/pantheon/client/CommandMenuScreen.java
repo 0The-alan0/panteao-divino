@@ -11,71 +11,93 @@ import net.minecraft.network.chat.Component;
 public class CommandMenuScreen extends Screen {
    private final GodType god;
    private final int conquered;
+   private boolean players;
+   private int amount = 1;
 
    public CommandMenuScreen(GodType god, int conquered) {
-      super(Component.literal("Ordens Divinas"));
+      super(Component.translatable("screen.pantheon.orders"));
       this.god = god != null ? god : GodType.ANUBIS;
       this.conquered = conquered;
    }
 
-   private void sendAction(String action) {
+   private void send(String action) {
       ClientPlayNetworking.send(new PantheonNetwork.CommandActionPayload(action));
+   }
+
+   private void sendAction(String action) {
+      send(action);
       this.onClose();
    }
 
-   protected void init() {
-      int cx = this.width / 2;
-      int y = 40;
-      int colL = cx - 154;
-      int colR = cx + 4;
-      int w = 150;
-      int h = 21;
-      this.addRenderableWidget(Button.builder(Component.literal("✦ Invocar 3 Servos (Máx. 9)"), b -> this.sendAction("summon_3")).bounds(colL, y, w, h).build());
-      this.addRenderableWidget(Button.builder(Component.literal("⚡ Usar Poder [X]"), b -> this.sendAction("cast_power")).bounds(colR, y, w, h).build());
-      y += 26;
-      this.addRenderableWidget(Button.builder(Component.literal("♛ Construir Trono"), b -> this.sendAction("build_throne")).bounds(colL, y, w, h).build());
-      String castleLabel = this.god.domain.isAquatic() ? "\ud83c\udff0 Palácio Subaquático" : "\ud83c\udff0 Castelo/Reino";
-      this.addRenderableWidget(Button.builder(Component.literal(castleLabel), b -> this.sendAction("build_castle")).bounds(colR, y, w, h).build());
-      y += 26;
-      String warLabel = this.god.domain.isAquatic() ? "⚔ Atacar Reino Subaquático!" : "⚔ Atacar Reino Inimigo!";
-      this.addRenderableWidget(Button.builder(Component.literal(warLabel), b -> this.sendAction("attack_kingdom")).bounds(colL, y, w, h).build());
-      this.addRenderableWidget(Button.builder(Component.literal("⚡ Ir para a Batalha (TP)"), b -> this.sendAction("tp_battle")).bounds(colR, y, w, h).build());
-      y += 26;
-
-      String realmLabel = switch (this.god.domain) {
-         case UNDERWORLD -> "☠ Ir ao Submundo (Nether)";
-         case SKY -> this.god == GodType.THOR ? "⚔ Ir a Asgard" : "⚡ Ir ao Olimpo (Céu)";
-         case MOON -> "☾ Ir à Lua (Céu Noturno)";
-         case OCEAN -> "≈ Ir ao Reino Oceânico";
-         case SUN -> "☀ Invocar Sol Dourado";
-         case DESERT -> "✦ Santuário do Deserto";
-         case ASGARD -> "⚔ Ir a Asgard";
-         case WINTER -> "❄ Ir ao Reino do Inverno";
-         case COSMIC -> "✦ Santuário Cósmico";
-      };
-      this.addRenderableWidget(Button.builder(Component.literal(realmLabel), b -> this.sendAction("go_realm")).bounds(colL, y, w, h).build());
-      this.addRenderableWidget(
-         Button.builder(Component.literal("↺ Voltar ao Mundo Normal"), b -> this.sendAction("go_overworld")).bounds(colR, y, w, h).build()
-      );
-      y += 26;
-      this.addRenderableWidget(Button.builder(Component.literal("Seguir Você"), b -> this.sendAction("order_follow")).bounds(colL, y, w, h).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Proteger Este Local"), b -> this.sendAction("order_guard")).bounds(colR, y, w, h).build());
-      y += 26;
-      this.addRenderableWidget(Button.builder(Component.literal("Trabalhar / Coletar"), b -> this.sendAction("order_gather")).bounds(colL, y, w, h).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Dispensar Servos"), b -> this.sendAction("dismiss")).bounds(colR, y, w, h).build());
-      y += 26;
-      this.addRenderableWidget(Button.builder(Component.literal("★ Invocar Capitão"), b -> this.sendAction("summon_captain")).bounds(colL, y, w, h).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Visitar a Eternidade [G]"), b -> this.sendAction("go_eternity")).bounds(colR, y, w, h).build());
+   private void button(Component label, int x, int y, int w, Button.OnPress press) {
+      this.addRenderableWidget(Button.builder(label, press).bounds(x, y, w, 20).build());
    }
 
+   private void action(String key, String action, int x, int y) {
+      button(Component.translatable("menu.pantheon." + key), x, y, 150, b -> this.sendAction(action));
+   }
+
+   @Override
+   protected void init() {
+      this.clearWidgets();
+      int cx = this.width / 2, l = cx - 154, r = cx + 4, y = 36;
+      button(Component.translatable("menu.pantheon.tab_orders"), l, y, 150, b -> { this.players = false; this.init(); });
+      button(Component.translatable("menu.pantheon.tab_players"), r, y, 150, b -> { this.players = true; this.init(); });
+      y += 26;
+      if (this.players) {
+         for (String entry : PantheonClientMod.vassals().split(",")) {
+            int i = entry.indexOf(':');
+            if (i < 1) {
+               continue;
+            }
+            String name = entry.substring(0, i);
+            boolean captain = entry.endsWith("1");
+            button(Component.literal(name + " - ").append(Component.translatable(captain ? "duel.pantheon.captain" : "duel.pantheon.servant")),
+               l, y, 230, b -> this.send("role_" + name));
+            button(Component.translatable("menu.pantheon.dismiss_one"), cx + 82, y, 72, b -> this.send("kick_" + name));
+            y += 22;
+         }
+         return;
+      }
+      action("summon", "summon_3", l, y);
+      action("power", "cast_power", r, y);
+      y += 22;
+      action("throne", "build_throne", l, y);
+      action("castle", "build_castle", r, y);
+      y += 22;
+      action("attack", "attack_kingdom", l, y);
+      action("tp_battle", "tp_battle", r, y);
+      y += 22;
+      action("realm", "go_realm", l, y);
+      action("home", "go_overworld", r, y);
+      y += 22;
+      action("follow", "order_follow", l, y);
+      action("guard", "order_guard", r, y);
+      y += 22;
+      action("gather", "order_gather", l, y);
+      action("captain", "summon_captain", r, y);
+      y += 22;
+      button(Component.literal("-"), l, y, 24, b -> { this.amount = Math.max(1, this.amount - 1); this.init(); });
+      button(Component.literal("+"), l + 126, y, 24, b -> { this.amount = Math.min(10, this.amount + 1); this.init(); });
+      button(Component.translatable("menu.pantheon.dismiss_n", this.amount), r, y, 150, b -> this.sendAction("dismiss_" + this.amount));
+   }
+
+   @Override
    public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
-      this.renderBackground(ctx, mouseX, mouseY, delta);
       super.render(ctx, mouseX, mouseY, delta);
       int cx = this.width / 2;
-      ctx.drawCenteredString(this.font, "✦ ORDENS DE " + this.god.displayName.toUpperCase() + " ✦", cx, 12, this.god.domain.accentColor);
-      ctx.drawCenteredString(this.font, "Servos: " + this.god.servantName + " (máx. 9 + capitão) • Reinos conquistados: " + this.conquered, cx, 24, -3090192);
+      ctx.drawCenteredString(this.font, Component.translatable("screen.pantheon.orders").append(" - ").append(this.god.title1()), cx, 10, this.god.domain.accentColor);
+      ctx.drawCenteredString(this.font, Component.translatable("screen.pantheon.conquered", this.conquered), cx, 22, 0xFFD0CCF0);
+      if (this.players) {
+         if (PantheonClientMod.vassals().isEmpty()) {
+            ctx.drawCenteredString(this.font, Component.translatable("menu.pantheon.no_players"), cx, 70, 0xFFAAAAAA);
+         }
+      } else {
+         ctx.drawCenteredString(this.font, Component.literal(Integer.toString(this.amount)), cx - 79, 36 + 26 + 22 * 6 + 6, 0xFFFFFFFF);
+      }
    }
 
+   @Override
    public boolean isPauseScreen() {
       return false;
    }

@@ -29,7 +29,7 @@ public final class Realms {
    private static final int R = 50;
 
    public static String id(GodType g) {
-      return g == GodType.THOR || g == GodType.ODIN || g == GodType.LOKI ? "asgard" : g == GodType.ETERNITY ? "cosmic" : g.id;
+      return g == GodType.THOR || g == GodType.ODIN || g == GodType.LOKI ? "asgard" : g.isCosmic() ? "cosmic" : g.id;
    }
 
    public static ResourceKey<Level> key(GodType g) {
@@ -42,7 +42,7 @@ public final class Realms {
 
    // altura do chao (o santuario cosmico e um oceano sem fim)
    public static int floor(GodType g) {
-      return g == GodType.ETERNITY ? 3 : Y;
+      return g.isCosmic() ? 3 : Y;
    }
 
    private static void set(ServerLevel w, int x, int y, int z, Block b) {
@@ -86,7 +86,7 @@ public final class Realms {
             w.getChunk(cx, cz);
          }
       }
-      if (g == GodType.ETERNITY) {
+      if (g.isCosmic()) {
          cosmos(w);
       } else {
          island(w, id(g).equals("asgard") ? GodType.ODIN : g);
@@ -242,9 +242,6 @@ public final class Realms {
          w.setBlock(bp.pos(), bp.state(), 2);
       }
       chest(w, new BlockPos(4, Y + 1, -18), ModItems.getFood(g), 3);
-      if (moon) {
-         EternityPainting.hangAboveThrone(w, new BlockPos(0, Y, -16));
-      }
       decorate(w, g, rnd);
       int[][] houses = {{-28, 8}, {28, 8}, {-30, -12}, {30, -12}, {-18, 26}, {18, 26}, {-32, 24}, {32, 24}};
       for (int[] h : houses) {

@@ -27,8 +27,6 @@ import net.minecraft.world.item.Item.Properties;
 
 public class ModItems {
    public static final Item PANTHEON_TOME = register("pantheon_tome", new PantheonTomeItem(new Properties().stacksTo(1).rarity(Rarity.EPIC)));
-   public static final Item DIVINE_SCEPTER = register("divine_scepter", new DivineScepterItem(new Properties().stacksTo(1).rarity(Rarity.EPIC)));
-   public static final Item COMMAND_BANNER = register("command_banner", new CommandBannerItem(new Properties().stacksTo(1).rarity(Rarity.RARE)));
    public static final Item ANUBIS_WEAPON = registerGodWeapon(GodType.ANUBIS, "anubis_weapon", 10, -2.1F, "Aplica Wither II e Cegueira");
    public static final Item SETH_WEAPON = registerGodWeapon(GodType.SETH, "seth_weapon", 10, -2.2F, "Empurra forte e aplica Lentidão");
    public static final Item KHONSHU_WEAPON = registerGodWeapon(GodType.KHONSHU, "khonshu_weapon", 10, -1.9F, "Cura ao acertar e revela inimigos");
@@ -50,6 +48,7 @@ public class ModItems {
    public static final Item HERMES_WEAPON = registerGodWeapon(GodType.HERMES, "hermes_weapon", 9, -2.2F, "Muito rápido");
    public static final Item HEFESTO_WEAPON = registerGodWeapon(GodType.HEFESTO, "hefesto_weapon", 12, -2.2F, "Golpe em chamas");
    public static final Item ETERNITY_WEAPON = registerGodWeapon(GodType.ETERNITY, "eternity_weapon", 16, -2.0F, "O poder de todo o universo");
+   public static final Item GALACTON_WEAPON = registerGodWeapon(GodType.GALACTON, "galacton_weapon", 15, -2.4F, "Devora a vida dos inimigos");
    private static final Map<GodType, Item> WEAPONS = new EnumMap<>(GodType.class);
    private static final Map<GodType, Item[]> ARMOR_SETS = new EnumMap<>(GodType.class);
    private static final Map<GodType, Item[]> CAPTAIN_SETS = new EnumMap<>(GodType.class);
@@ -120,7 +119,12 @@ public class ModItems {
          if (!current.isEmpty() && !isGodArmor(current)) {
             player.getInventory().add(current);
          }
-         player.setItemSlot(slots[i], new ItemStack(set[i]));
+         ItemStack piece = new ItemStack(set[i]);
+         if (i == 0 && god.isCosmic()) {
+            int eye = com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).eye;
+            piece.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(eye));
+         }
+         player.setItemSlot(slots[i], piece);
       }
    }
 
@@ -166,40 +170,16 @@ public class ModItems {
          BuiltInRegistries.CREATIVE_MODE_TAB,
          ResourceLocation.fromNamespaceAndPath("pantheon", "main"),
          FabricItemGroup.builder()
-            .icon(() -> new ItemStack(DIVINE_SCEPTER))
+            .icon(() -> new ItemStack(HEART))
             .title(Component.translatable("itemGroup.pantheon.main"))
             .displayItems((context, entries) -> {
                entries.accept(PANTHEON_TOME);
-               entries.accept(DIVINE_SCEPTER);
-               entries.accept(COMMAND_BANNER);
-               entries.accept(AMBROSIA);
                entries.accept(HEART);
+               entries.accept(AMBROSIA);
                for (GodType g : FOODS.keySet()) {
                   entries.accept(FOODS.get(g));
-                  entries.accept(SERVANT_WEAPONS.get(g));
-                  for (Item piece : SERVANT_SETS.get(g)) {
-                     entries.accept(piece);
-                  }
-               }
-               entries.accept(GUARD_SWORD);
-               for (Item piece : GUARD_ARMOR) {
-                  entries.accept(piece);
                }
                entries.accept(ModBlocks.THRONE_SEAT);
-
-               for (GodType g : GodType.values()) {
-                  entries.accept(getWeaponForGod(g));
-               }
-
-               for (GodType g : GodType.values()) {
-                  for (Item piece : ARMOR_SETS.get(g)) {
-                     entries.accept(piece);
-                  }
-                  entries.accept(CAPTAIN_WEAPONS.get(g));
-                  for (Item piece : CAPTAIN_SETS.get(g)) {
-                     entries.accept(piece);
-                  }
-               }
             })
             .build()
       );
@@ -227,5 +207,6 @@ public class ModItems {
       WEAPONS.put(GodType.HERMES, HERMES_WEAPON);
       WEAPONS.put(GodType.HEFESTO, HEFESTO_WEAPON);
       WEAPONS.put(GodType.ETERNITY, ETERNITY_WEAPON);
+      WEAPONS.put(GodType.GALACTON, GALACTON_WEAPON);
    }
 }

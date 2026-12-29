@@ -56,6 +56,7 @@ final class GodArmor {
          case ARES, ATENA -> new float[]{-1,-13,-5,2,4,10,0, -1,-11,5,2,7,1.5F,0};
          case ZEUS, APOLO -> new float[]{-5.2F,-9,-3,1,2,2,-30, -5.4F,-9,1,1,2,2,30, 4.2F,-9,-3,1,2,2,30, 4.4F,-9,1,1,2,2,-30, -3,-10,-5,6,1,1,0};
          case SOBEK -> new float[]{-2.5F,-4,-10,5,2,5,0, -1,-10,-3,2,2,2,0, -1,-10,1,2,2,2,0};
+         case GALACTON -> new float[]{-7,-20,-1,2,14,2,-8, 5,-20,-1,2,14,2,8, -6,-10,-5,12,2,1.5F,0, -9,-12,-1,3,2,2,0, 6,-12,-1,3,2,2,0};
          case SKADI -> new float[]{-6,-12,-2,2,6,2,-18, 4,-12,-2,2,6,2,18, -5,-9.5F,-5,10,2,1.5F,0};
       };
    }
@@ -84,6 +85,9 @@ final class GodArmor {
             : RenderType.armorCutoutNoCull(tex(material + (slot == EquipmentSlot.LEGS ? "_layer_2" : "_layer_1"))));
          m.renderToBuffer(pose, base, light, OverlayTexture.NO_OVERLAY);
          var extra = buffers.getBuffer(RenderType.armorCutoutNoCull(tex("acc_" + acc)));
+         if (slot == EquipmentSlot.HEAD && tier == 0 && g.isCosmic()) {
+            eyes(pose, buffers, m.head, stack, g == GodType.ETERNITY);
+         }
          String k = g.id + tier;
          if (slot == EquipmentSlot.HEAD) {
             if (tier == 2) {
