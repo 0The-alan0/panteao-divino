@@ -125,7 +125,7 @@ public class SamsaraBossEntity extends Monster {
    }
 
    private List<ServerPlayer> foes(ServerLevel w) {
-      return w.players().stream().filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator() && p.distanceToSqr(this) < 48 * 48).toList();
+      return w.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.distanceToSqr(this) < 48 * 48).toList();
    }
 
    private void begin(int attack) {

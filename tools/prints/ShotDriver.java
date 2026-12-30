@@ -151,6 +151,7 @@ public class ShotDriver implements ClientModInitializer {
       cmd(2, "tp @s 0 -60 0 0 0");
       at(5, () -> server(p -> { com.pantheon.data.PantheonSavedData.get(p.server).setPlayerGod(p.getUUID(), com.pantheon.god.GodType.ETERNITY);
          com.pantheon.god.GodPowers.resize(p, com.pantheon.god.GodType.ETERNITY); }));
+      cmd(2, "tp @s 300 -60 300 0 0");
       wear("eternity");
       cam(5, CameraType.THIRD_PERSON_BACK);
       shot(30, "12-eternidade-gigante");
@@ -166,12 +167,12 @@ public class ShotDriver implements ClientModInitializer {
       at(120, () -> server(p -> { var d = com.pantheon.data.PantheonSavedData.get(p.server);
          var c = d.inferno; System.out.println("ShotDriver santuario " + c);
          p.getAbilities().flying = true; p.onUpdateAbilities();
-         p.teleportTo(p.serverLevel(), c.getX() + 0.5, c.getY() + 5, c.getZ() - 31.5, 0, 0); }));
+         p.teleportTo(p.serverLevel(), c.getX() + 0.5, c.getY() + 4, c.getZ() - 33.0, 0, 25); }));
       at(2, () -> { mc.player.getAbilities().flying = true; mc.player.onUpdateAbilities(); });
       shot(100, "13-puzzle");
       at(5, () -> server(p -> { var d = com.pantheon.data.PantheonSavedData.get(p.server);
          com.pantheon.world.Inferno.openGate(p.serverLevel(), d);
-         var c = d.inferno; p.teleportTo(p.serverLevel(), c.getX() + 0.5, c.getY() + 5, c.getZ() - 14.5, 0, 0); }));
+         var c = d.inferno; p.teleportTo(p.serverLevel(), c.getX() + 0.5, c.getY() + 3, c.getZ() - 8.5, 0, 0); }));
       shot(40, "14-trono");
       at(40, () -> server(p -> System.out.println("ShotDriver boss="
          + p.serverLevel().getEntitiesOfClass(com.pantheon.entity.SamsaraBossEntity.class, p.getBoundingBox().inflate(60)).size())));
