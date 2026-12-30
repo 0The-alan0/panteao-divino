@@ -49,6 +49,9 @@ public class ModItems {
    public static final Item HEFESTO_WEAPON = registerGodWeapon(GodType.HEFESTO, "hefesto_weapon", 12, -2.2F, "Golpe em chamas");
    public static final Item ETERNITY_WEAPON = registerGodWeapon(GodType.ETERNITY, "eternity_weapon", 16, -2.0F, "O poder de todo o universo");
    public static final Item GALACTON_WEAPON = registerGodWeapon(GodType.GALACTON, "galacton_weapon", 15, -2.4F, "Devora a vida dos inimigos");
+   public static final Item SAMSARA_WEAPON = registerGodWeapon(GodType.SAMSARA, "samsara_weapon", 15, -2.4F, "Foice: Wither e dreno de vida");
+   public static final Item SAMSARA_LIFE_WEAPON = registerGodWeapon(GodType.SAMSARA, "samsara_life_weapon", 13, -2.0F, "Cajado: cura você ao acertar");
+   public static Item[] LIFE_ARMOR;
    private static final Map<GodType, Item> WEAPONS = new EnumMap<>(GodType.class);
    private static final Map<GodType, Item[]> ARMOR_SETS = new EnumMap<>(GodType.class);
    private static final Map<GodType, Item[]> CAPTAIN_SETS = new EnumMap<>(GodType.class);
@@ -84,7 +87,30 @@ public class ModItems {
             }
          }
       }
+      for (Item item : LIFE_ARMOR) {
+         if (stack.is(item)) {
+            return true;
+         }
+      }
       return false;
+   }
+
+   // Samsara mudou de forma: troca arma e roupa
+   public static void swapForm(ServerPlayer player, boolean life) {
+      var inv = player.getInventory();
+      Item[] from = life ? ARMOR_SETS.get(GodType.SAMSARA) : LIFE_ARMOR, to = life ? LIFE_ARMOR : ARMOR_SETS.get(GodType.SAMSARA);
+      Item weapon = life ? SAMSARA_WEAPON : SAMSARA_LIFE_WEAPON;
+      for (int i = 0; i < inv.getContainerSize(); i++) {
+         ItemStack stack = inv.getItem(i);
+         if (stack.is(weapon)) {
+            inv.setItem(i, new ItemStack(life ? SAMSARA_LIFE_WEAPON : SAMSARA_WEAPON));
+         }
+         for (int k = 0; k < 4; k++) {
+            if (stack.is(from[k])) {
+               inv.setItem(i, new ItemStack(to[k]));
+            }
+         }
+      }
    }
 
    public static Item[] getArmorSet(GodType god) {
@@ -120,7 +146,7 @@ public class ModItems {
             player.getInventory().add(current);
          }
          ItemStack piece = new ItemStack(set[i]);
-         if (i == 0 && god.isCosmic()) {
+         if (i == 0 && (god == GodType.ETERNITY || god == GodType.GALACTON)) {
             int eye = com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).eye;
             piece.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(eye));
          }
@@ -164,6 +190,7 @@ public class ModItems {
             new SwordItem(Tiers.DIAMOND, new Properties().stacksTo(1).attributes(SwordItem.createAttributes(Tiers.DIAMOND, 4, -2.4F)))));
          FOODS.put(g, register("food_" + g.id, new GodFoodItem(g)));
       }
+      LIFE_ARMOR = armorSet("samsara_life", GodArmorMaterials.get(GodType.SAMSARA));
       GUARD_ARMOR = armorSet("guard", GodArmorMaterials.guard());
 
       PANTHEON_GROUP = (CreativeModeTab)Registry.register(
@@ -208,5 +235,6 @@ public class ModItems {
       WEAPONS.put(GodType.HEFESTO, HEFESTO_WEAPON);
       WEAPONS.put(GodType.ETERNITY, ETERNITY_WEAPON);
       WEAPONS.put(GodType.GALACTON, GALACTON_WEAPON);
+      WEAPONS.put(GodType.SAMSARA, SAMSARA_WEAPON);
    }
 }

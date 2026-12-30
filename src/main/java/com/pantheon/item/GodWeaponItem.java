@@ -41,6 +41,14 @@ public class GodWeaponItem extends SwordItem {
       if (!attacker.level().isClientSide && attacker.level() instanceof ServerLevel sw) {
          sw.sendParticles(this.god.domain.domainParticle(), target.getX(), target.getY(0.5), target.getZ(), 8, 0.3, 0.4, 0.3, 0.04);
          switch (this.god) {
+            case SAMSARA:
+               if (this == ModItems.SAMSARA_LIFE_WEAPON) {
+                  attacker.heal(6.0F);
+               } else {
+                  target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, 100, 2));
+                  attacker.heal(3.0F);
+               }
+               break;
             case SKADI:
                target.setTicksFrozen(300);
                break;

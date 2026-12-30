@@ -44,10 +44,7 @@ public class GodPowers {
 
    public static void applyPassiveBuffs(ServerPlayer player, GodType god) {
       if (god != null) {
-         var scale = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
-         if (scale != null) {
-            scale.setBaseValue(god == GodType.GALACTON ? 2.5 : 1.0);
-         }
+         resize(player, god);
          int dur = 280;
          boolean flies = god == GodType.ZEUS || god == GodType.KHONSHU || god == GodType.RA || god == GodType.APOLO || god.isCosmic()
             || god == GodType.HERMES || god == GodType.BOREAS;
@@ -90,6 +87,13 @@ public class GodPowers {
                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 3, true, false));
                player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, dur, 7, true, false));
                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 2, true, false));
+               break;
+            case SAMSARA:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 3, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, dur, 8, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, 2, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 360, 0, true, false));
                break;
             case ETERNITY:
                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 4, true, false));
@@ -177,6 +181,10 @@ public class GodPowers {
       PowerFx.start(player, god, com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).level(god));
       if (god == GodType.GALACTON) {
          devour(player);
+         return;
+      }
+      if (god == GodType.SAMSARA) {
+         cycle(player);
          return;
       }
       if (god == GodType.ETERNITY) {
@@ -475,6 +483,105 @@ public class GodPowers {
          world.sendParticles(ParticleTypes.REVERSE_PORTAL, t.getX(), t.getY() + 1.0, t.getZ(), 60, 0.3, 0.8, 0.3, 0.2);
       }
       world.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.6F, 0.6F);
+   }
+
+   // A Eternidade fica do tamanho dela no trono; Galacton e gigante.
+   public static void resize(ServerPlayer player, GodType god) {
+      double size = god == GodType.ETERNITY ? 8.0 : god == GodType.GALACTON ? 2.5 : 1.0;
+      var a = net.minecraft.world.entity.ai.attributes.Attributes.SCALE;
+      set(player, a, size);
+      set(player, net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT, size > 4 ? 4.0 : 0.6);
+      set(player, net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE, size > 4 ? 24.0 : 4.5);
+      set(player, net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE, size > 4 ? 20.0 : 3.0);
+      set(player, net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE, size > 4 ? 40.0 : 3.0);
+   }
+
+   private static void set(ServerPlayer p, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, double v) {
+      var i = p.getAttribute(a);
+      if (i != null) {
+         i.setBaseValue(v);
+      }
+   }
+
+   private static final Map<UUID, Long> RAY_COOLDOWN = new HashMap<>();
+
+   // Segundo poder do Galacton: raio devorador na direcao do olhar
+   public static void devourRay(ServerPlayer player) {
+      long now = player.level().getGameTime();
+      if (now < RAY_COOLDOWN.getOrDefault(player.getUUID(), 0L)) {
+         return;
+      }
+      RAY_COOLDOWN.put(player.getUUID(), now + 120L);
+      ServerLevel world = player.serverLevel();
+      Vec3 from = player.getEyePosition(), dir = player.getLookAngle();
+      java.util.Set<LivingEntity> hit = new java.util.HashSet<>();
+      for (double d = 3; d <= 48; d += 1.0) {
+         Vec3 p = from.add(dir.scale(d));
+         world.sendParticles(ParticleTypes.DRAGON_BREATH, p.x, p.y, p.z, 6, 0.3, 0.3, 0.3, 0.01);
+         world.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.02);
+         hit.addAll(world.getEntitiesOfClass(LivingEntity.class, new AABB(p, p).inflate(2.0),
+            e -> e != player && e.isAlive() && !(e instanceof ServantEntity s && player.getUUID().equals(s.getOwnerUuid()))));
+      }
+      for (LivingEntity t : hit) {
+         t.hurt(world.damageSources().indirectMagic(player, player), 60.0F);
+         player.heal(8.0F);
+      }
+      Vec3 end = from.add(dir.scale(48));
+      com.pantheon.entity.EffectEntity.spawn(world, end, com.pantheon.entity.EffectEntity.WAVE, 0xB040FF, 30, 8.0F);
+      world.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.2F, 0.7F);
+   }
+
+   private static final Map<UUID, Long> FORM_COOLDOWN = new HashMap<>();
+
+   public static void changeForm(ServerPlayer player) {
+      long now = player.level().getGameTime();
+      if (now < FORM_COOLDOWN.getOrDefault(player.getUUID(), 0L)) {
+         return;
+      }
+      FORM_COOLDOWN.put(player.getUUID(), now + 30L);
+      var data = com.pantheon.data.PantheonSavedData.get(player.server);
+      var pd = data.getOrCreate(player.getUUID());
+      pd.form = 1 - pd.form;
+      data.setDirty();
+      boolean life = pd.form == 1;
+      com.pantheon.item.ModItems.swapForm(player, life);
+      ServerLevel world = player.serverLevel();
+      com.pantheon.entity.EffectEntity.spawn(world, player.position(), com.pantheon.entity.EffectEntity.WAVE, life ? 0x60FF80 : 0xC01030, 30, 6.0F);
+      world.sendParticles(life ? ParticleTypes.CHERRY_LEAVES : ParticleTypes.SOUL, player.getX(), player.getY() + 1, player.getZ(), 80, 0.8, 1.0, 0.8, 0.08);
+      world.playSound(null, player.blockPosition(), life ? SoundEvents.TOTEM_USE : SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.8F, 1.2F);
+      player.displayClientMessage(Component.translatable(life ? "msg.pantheon.form_life" : "msg.pantheon.form_death"), true);
+   }
+
+   // X do Samsara: muda com a forma
+   private static void cycle(ServerPlayer player) {
+      ServerLevel world = player.serverLevel();
+      boolean life = com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).form == 1;
+      com.pantheon.entity.EffectEntity.spawn(world, player.position(), com.pantheon.entity.EffectEntity.WAVE, life ? 0x80FF60 : 0x900020, 40, 14.0F);
+      if (life) {
+         player.heal(player.getMaxHealth());
+         player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 4));
+         for (LivingEntity t : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(16.0),
+               e -> e instanceof net.minecraft.world.entity.player.Player || e instanceof ServantEntity s && !s.isEnemy())) {
+            t.heal(t.getMaxHealth());
+            t.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 2));
+         }
+         world.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1, player.getZ(), 300, 7, 1.5, 7, 0.1);
+         world.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2F, 1.4F);
+      }
+      for (LivingEntity t : enemies(player, 16.0)) {
+         if (life) {
+            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 160, 6));
+            t.hurt(world.damageSources().indirectMagic(player, player), 15.0F);
+         } else {
+            t.addEffect(new MobEffectInstance(MobEffects.WITHER, 160, 3));
+            t.hurt(world.damageSources().indirectMagic(player, player), 70.0F);
+            player.heal(5.0F);
+            world.sendParticles(ParticleTypes.SCULK_SOUL, t.getX(), t.getY() + 1, t.getZ(), 30, 0.3, 0.8, 0.3, 0.05);
+         }
+      }
+      if (!life) {
+         world.playSound(null, player.blockPosition(), SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 1.2F, 0.5F);
+      }
    }
 
    private static List<LivingEntity> enemies(ServerPlayer player, double range) {

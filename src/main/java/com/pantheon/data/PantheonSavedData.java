@@ -20,6 +20,9 @@ public class PantheonSavedData extends SavedData {
    private final Map<UUID, PantheonSavedData.PlayerData> players = new HashMap<>();
    public static final Factory<PantheonSavedData> TYPE = new Factory<>(PantheonSavedData::new, PantheonSavedData::readNbt, null);
 
+   public BlockPos inferno = null;
+   public int altarOrder = 0;
+   public boolean gateOpen = false;
    public final java.util.Set<String> builtRealms = new java.util.HashSet<>();
 
    public static PantheonSavedData get(MinecraftServer server) {
@@ -49,6 +52,11 @@ public class PantheonSavedData extends SavedData {
    public static PantheonSavedData readNbt(CompoundTag nbt, Provider lookup) {
       PantheonSavedData state = new PantheonSavedData();
       ListTag list = nbt.getList("Players", 10);
+      if (nbt.contains("Inferno")) {
+         state.inferno = BlockPos.of(nbt.getLong("Inferno"));
+         state.altarOrder = nbt.getInt("AltarOrder");
+         state.gateOpen = nbt.getBoolean("GateOpen");
+      }
       for (String id : nbt.getString("Realms").split(",")) {
          state.builtRealms.add(id);
       }
@@ -78,6 +86,8 @@ public class PantheonSavedData extends SavedData {
          d.returnDim = p.getString("ReturnDim");
          d.servantOf = p.getString("ServantOf");
          d.eye = p.getInt("Eye");
+         d.samsara = p.getBoolean("Samsara");
+         d.form = p.getInt("Form");
          d.master = p.getString("Master");
          d.captain = p.getBoolean("Captain");
          d.name = p.getString("Name");
@@ -116,6 +126,8 @@ public class PantheonSavedData extends SavedData {
          p.putString("ReturnDim", d.returnDim);
          p.putString("ServantOf", d.servantOf);
          p.putInt("Eye", d.eye);
+         p.putBoolean("Samsara", d.samsara);
+         p.putInt("Form", d.form);
          p.putString("Master", d.master);
          p.putBoolean("Captain", d.captain);
          p.putString("Name", d.name);
@@ -126,6 +138,11 @@ public class PantheonSavedData extends SavedData {
       }
 
       nbt.put("Players", list);
+      if (this.inferno != null) {
+         nbt.putLong("Inferno", this.inferno.asLong());
+         nbt.putInt("AltarOrder", this.altarOrder);
+         nbt.putBoolean("GateOpen", this.gateOpen);
+      }
       nbt.putString("Realms", String.join(",", this.builtRealms));
       return nbt;
    }
@@ -143,6 +160,8 @@ public class PantheonSavedData extends SavedData {
       public String returnDim = "";
       public String servantOf = "";
       public int eye = 0;
+      public boolean samsara = false;   // venceu o boss
+      public int form = 0;              // 0 morte, 1 vida
       public String master = "";
       public boolean captain = false;
       public String name = "";

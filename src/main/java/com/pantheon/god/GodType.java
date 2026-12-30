@@ -175,6 +175,10 @@ public enum GodType {
    GALACTON(
       "galacton", "Galacton", GodDomain.COSMIC, "O Devorador de Mundos",
       "Fome Cósmica (puxa e devora a vida dos inimigos)", "Arauto do Vazio", "Gigante, força e voo", 120
+   ),
+   SAMSARA(
+      "samsara", "Samsara", GodDomain.COSMIC, "O Ciclo da Vida e da Morte",
+      "Ceifa das Almas / Florescer", "Alma do Ciclo", "Voo, força e renascimento", 120
    );
 
    public final String id;
@@ -198,7 +202,7 @@ public enum GodType {
    }
 
    public boolean isCosmic() {
-      return this == ETERNITY || this == GALACTON;
+      return this == ETERNITY || this == GALACTON || this == SAMSARA;
    }
 
    public net.minecraft.network.chat.MutableComponent title1() {

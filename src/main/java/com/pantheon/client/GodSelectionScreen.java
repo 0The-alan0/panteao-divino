@@ -37,7 +37,11 @@ public class GodSelectionScreen extends Screen {
    }
 
    private boolean locked(GodDomain d) {
-      return d == GodDomain.COSMIC && !PantheonClientMod.cosmosUnlocked();
+      return d == GodDomain.COSMIC && !PantheonClientMod.cosmosUnlocked() && !PantheonClientMod.samsaraUnlocked();
+   }
+
+   private static boolean locked(GodType g) {
+      return g == GodType.SAMSARA ? !PantheonClientMod.samsaraUnlocked() : g.isCosmic() && !PantheonClientMod.cosmosUnlocked();
    }
 
    private static boolean in(double mx, double my, int x, int y, int bw, int bh) {
@@ -89,6 +93,9 @@ public class GodSelectionScreen extends Screen {
          card(g, x, y, cw, 24, accent, god == this.selectedGod, in(mx, my, x, y, cw, 24));
          ItemStack icon = new ItemStack(ModItems.getFood(god));
          g.renderItem(icon, x + 6, y + 4);
+         if (locked(god)) {
+            padlock(g, x + cw - 14, y + 5);
+         }
          g.drawString(this.font, god.title1(), x + 26, y + 3, 0xFFFFFFFF);
          int lv = PantheonClientMod.levelOf(god);
          g.drawString(this.font, Component.translatable("screen.pantheon.level", lv), x + 26, y + 13, lv >= 10 ? 0xFFFFD15C : 0xFF9C93C4);
@@ -101,8 +108,11 @@ public class GodSelectionScreen extends Screen {
       List<Integer> colors = new ArrayList<>();
       add(lines, colors, this.selectedGod.title(), gw - 12, accent);
       add(lines, colors, Component.translatable("screen.pantheon.power", this.selectedGod.power()), gw - 12, 0xFF9CD8FF);
-      if (this.selectedGod == GodType.ETERNITY) {
-         add(lines, colors, Component.translatable("screen.pantheon.power2"), gw - 12, 0xFFD9A8FF);
+      if (this.selectedGod == GodType.SAMSARA && locked(this.selectedGod)) {
+         add(lines, colors, Component.translatable("screen.pantheon.samsara_hint"), gw - 12, 0xFFFF8060);
+      }
+      if (this.selectedGod.isCosmic()) {
+         add(lines, colors, Component.translatable("screen.pantheon.second_" + this.selectedGod.id), gw - 12, 0xFFD9A8FF);
       }
       add(lines, colors, Component.translatable("screen.pantheon.passive", this.selectedGod.passive()), gw - 12, 0xFFA8E6B0);
       add(lines, colors, Component.translatable("screen.pantheon.servant", this.selectedGod.servant()), gw - 12, 0xFFE8D9A0);
@@ -112,7 +122,7 @@ public class GodSelectionScreen extends Screen {
       }
       g.disableScissor();
       int by = this.top + this.h - 24;
-      boolean lock = locked(this.selectedDomain);
+      boolean lock = locked(this.selectedDomain) || locked(this.selectedGod);
       card(g, gx, by, gw - 84, 18, accent, !lock, in(mx, my, gx, by, gw - 84, 18));
       g.drawCenteredString(this.font, lock ? Component.translatable("screen.pantheon.locked")
          : Component.translatable("screen.pantheon.become", this.selectedGod.title1()), gx + (gw - 84) / 2, by + 5, lock ? 0xFF8A84A8 : 0xFFFFFFFF);
@@ -165,7 +175,7 @@ public class GodSelectionScreen extends Screen {
          }
       }
       int by = this.top + this.h - 24;
-      if (in(mx, my, gx, by, gw - 84, 18) && !locked(this.selectedDomain)) {
+      if (in(mx, my, gx, by, gw - 84, 18) && !locked(this.selectedDomain) && !locked(this.selectedGod)) {
          PantheonClientMod.setLastKnownGod(this.selectedGod);
          ClientPlayNetworking.send(new PantheonNetwork.SelectGodPayload(this.selectedGod.id));
          this.onClose();

@@ -40,6 +40,9 @@ public class ModEntities {
       Builder.<EternityEntity>of(EternityEntity::new, MobCategory.MISC).sized(5.0F, 14.0F).clientTrackingRange(10).build()
    );
 
+   public static final EntityType<SamsaraBossEntity> BOSS = Registry.register(
+      BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("pantheon", "samsara_boss"),
+      Builder.<SamsaraBossEntity>of(SamsaraBossEntity::new, MobCategory.MONSTER).sized(3.0F, 6.0F).fireImmune().clientTrackingRange(12).updateInterval(2).build("samsara_boss"));
    public static final EntityType<EffectEntity> EFFECT = Registry.register(
       BuiltInRegistries.ENTITY_TYPE,
       ResourceLocation.fromNamespaceAndPath("pantheon", "effect"),
@@ -55,6 +58,7 @@ public class ModEntities {
    public static void init() {
       FabricDefaultAttributeRegistry.register(CITIZEN, CitizenEntity.attributes());
       FabricDefaultAttributeRegistry.register(ETERNITY, EternityEntity.attributes());
+      FabricDefaultAttributeRegistry.register(BOSS, SamsaraBossEntity.attributes());
       FabricDefaultAttributeRegistry.register(SERVANT, ServantEntity.createServantAttributes());
    }
 }

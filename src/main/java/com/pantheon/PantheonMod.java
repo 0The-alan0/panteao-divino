@@ -73,7 +73,9 @@ public class PantheonMod implements ModInitializer {
             world.getServer().tell(new net.minecraft.server.TickTask(world.getServer().getTickCount() + 1, p::discard));
          }
       });
+      com.pantheon.world.Inferno.register();
       ServerTickEvents.END_SERVER_TICK.register((EndTick)server -> {
+         com.pantheon.world.Inferno.tick(server);
          StructureBuilder.tick(server);
          com.pantheon.god.PowerFx.tick();
          GodPowers.tickPlanets(server);

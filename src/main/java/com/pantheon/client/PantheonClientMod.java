@@ -18,6 +18,7 @@ public class PantheonClientMod implements ClientModInitializer {
    private static KeyMapping openCommandsKey;
    private static KeyMapping summonKey;
    private static KeyMapping powerKey;
+   private static KeyMapping changeKey;
    private static GodType lastKnownGod = GodType.ANUBIS;
    private static int lastConquered = 0;
 
@@ -43,6 +44,12 @@ public class PantheonClientMod implements ClientModInitializer {
       return n >= 3;
    }
 
+   public static boolean samsaraUnlocked() {
+      String[] parts = levels.split("\\|")[0].split(",");
+      int i = GodType.values().length;
+      return i < parts.length && parts[i].equals("1");
+   }
+
    public static int levelTenCount() {
       int n = 0;
       for (GodType g : GodType.values()) {
@@ -66,6 +73,7 @@ public class PantheonClientMod implements ClientModInitializer {
       EntityRendererRegistry.register(ModEntities.VOID_ARROW, VoidArrowRenderer::new);
       EntityRendererRegistry.register(ModEntities.PLANET, PlanetRenderer::new);
       EntityRendererRegistry.register(ModEntities.ETERNITY, EternityRenderer::new);
+      EntityRendererRegistry.register(ModEntities.BOSS, SamsaraBossRenderer::new);
       EntityRendererRegistry.register(ModEntities.EFFECT, EffectRenderer::new);
       CosmicRender.register();
       GodArmor.registerAll();
@@ -74,6 +82,7 @@ public class PantheonClientMod implements ClientModInitializer {
       openCommandsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.open_commands", Type.KEYSYM, 72, "key.categories.pantheon"));
       summonKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.summon_servants", Type.KEYSYM, 82, "key.categories.pantheon"));
       powerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.use_power", Type.KEYSYM, 88, "key.categories.pantheon"));
+      changeKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.change_god", Type.KEYSYM, 89, "key.categories.pantheon"));
       ClientPlayNetworking.registerGlobalReceiver(PantheonNetwork.OpenScreenPayload.ID, (payload, context) -> {
          GodType god = GodType.fromId(payload.currentGodId());
          if (god != null) {
@@ -104,6 +113,10 @@ public class PantheonClientMod implements ClientModInitializer {
 
             while (summonKey.consumeClick()) {
                ClientPlayNetworking.send(new PantheonNetwork.CommandActionPayload("summon_3"));
+            }
+
+            while (changeKey.consumeClick()) {
+               ClientPlayNetworking.send(new PantheonNetwork.CommandActionPayload("change_god"));
             }
 
             while (powerKey.consumeClick()) {

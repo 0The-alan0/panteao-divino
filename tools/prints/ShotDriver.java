@@ -147,6 +147,48 @@ public class ShotDriver implements ClientModInitializer {
       at(20, () -> server(p -> com.pantheon.network.PantheonNetwork.handleCommandAction(p, "summon_3")));
       at(20, () -> server(p -> report("apos renunciar", p)));
       shot(20, "11-humano");
+      // 1.9.0: Eternidade gigante, santuario do Nether e o boss nas duas formas
+      cmd(2, "tp @s 0 -60 0 0 0");
+      at(5, () -> server(p -> { com.pantheon.data.PantheonSavedData.get(p.server).setPlayerGod(p.getUUID(), com.pantheon.god.GodType.ETERNITY);
+         com.pantheon.god.GodPowers.resize(p, com.pantheon.god.GodType.ETERNITY); }));
+      wear("eternity");
+      cam(5, CameraType.THIRD_PERSON_BACK);
+      shot(30, "12-eternidade-gigante");
+      at(5, () -> server(p -> com.pantheon.god.GodPowers.resize(p, null)));
+      cam(1, CameraType.FIRST_PERSON);
+      cmd(2, "gamemode creative");
+      cmd(2, "execute in minecraft:the_nether run tp @s 0 80 0");
+      at(120, () -> server(p -> { var d = com.pantheon.data.PantheonSavedData.get(p.server);
+         var c = d.inferno; System.out.println("ShotDriver santuario " + c);
+         p.getAbilities().flying = true; p.onUpdateAbilities();
+         p.teleportTo(p.serverLevel(), c.getX() + 0.5, c.getY() + 5, c.getZ() - 31.5, 0, 0); }));
+      at(2, () -> { mc.player.getAbilities().flying = true; mc.player.onUpdateAbilities(); });
+      shot(100, "13-puzzle");
+      at(5, () -> server(p -> { var d = com.pantheon.data.PantheonSavedData.get(p.server);
+         com.pantheon.world.Inferno.openGate(p.serverLevel(), d);
+         var c = d.inferno; p.teleportTo(p.serverLevel(), c.getX() + 0.5, c.getY() + 5, c.getZ() - 14.5, 0, 0); }));
+      shot(40, "14-trono");
+      at(40, () -> server(p -> System.out.println("ShotDriver boss="
+         + p.serverLevel().getEntitiesOfClass(com.pantheon.entity.SamsaraBossEntity.class, p.getBoundingBox().inflate(60)).size())));
+      shot(10, "15-boss-morte");
+      // dano do boss ate virar a Vida
+      for (int i = 0; i < 30; i++) at(12, () -> server(p -> p.serverLevel()
+         .getEntitiesOfClass(com.pantheon.entity.SamsaraBossEntity.class, p.getBoundingBox().inflate(60))
+         .forEach(b -> { if (b.form() == 0) b.hurt(p.damageSources().magic(), 30); })));
+      shot(120, "16-boss-vida");
+      at(100, () -> server(p -> p.serverLevel().getEntitiesOfClass(com.pantheon.entity.SamsaraBossEntity.class, p.getBoundingBox().inflate(60))
+         .forEach(b -> { System.out.println("ShotDriver forma=" + b.form() + " vida=" + b.getHealth()); b.kill(); })));
+      at(20, () -> server(p -> System.out.println("ShotDriver liberou="
+         + com.pantheon.data.PantheonSavedData.get(p.server).getOrCreate(p.getUUID()).samsara)));
+      // escolher o Samsara e trocar de forma
+      at(5, () -> server(p -> { com.pantheon.data.PantheonSavedData.get(p.server).setPlayerGod(p.getUUID(), com.pantheon.god.GodType.SAMSARA);
+         com.pantheon.item.ModItems.equipGodArmor(p, com.pantheon.god.GodType.SAMSARA);
+         p.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pantheon.item.ModItems.SAMSARA_WEAPON)); }));
+      cmd(5, "execute in minecraft:overworld run tp @s 40 -60 0 0 0");
+      cam(5, CameraType.THIRD_PERSON_FRONT);
+      shot(60, "17-samsara-morte");
+      at(5, () -> server(com.pantheon.god.GodPowers::changeForm));
+      shot(50, "18-samsara-vida");
       at(60, () -> mc.stop());
    }
 

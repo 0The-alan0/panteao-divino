@@ -58,6 +58,7 @@ final class GodArmor {
          case ZEUS, APOLO -> new float[]{-5.2F,-9,-3,1,2,2,-30, -5.4F,-9,1,1,2,2,30, 4.2F,-9,-3,1,2,2,30, 4.4F,-9,1,1,2,2,-30, -3,-10,-5,6,1,1,0};
          case SOBEK -> new float[]{-2.5F,-4,-10,5,2,5,0, -1,-10,-3,2,2,2,0, -1,-10,1,2,2,2,0};
          case GALACTON -> new float[]{-7,-20,-1,2,14,2,-8, 5,-20,-1,2,14,2,8, -6,-10,-5,12,2,1.5F,0, -9,-12,-1,3,2,2,0, 6,-12,-1,3,2,2,0};
+         case SAMSARA -> new float[]{-6,-14,-1,2,7,1.5F,-30, 4,-14,-1,2,7,1.5F,30, -5,-11,-5,10,2,1.5F,0, -1,-15,-4.5F,2,5,1,0, -7,-18,-1,2,5,1.5F,-55, 5,-18,-1,2,5,1.5F,55};
          case SKADI -> new float[]{-6,-12,-2,2,6,2,-18, 4,-12,-2,2,6,2,18, -5,-9.5F,-5,10,2,1.5F,0};
       };
    }
@@ -85,7 +86,7 @@ final class GodArmor {
          var base = buffers.getBuffer(cosmic ? RenderType.endPortal()
             : RenderType.armorCutoutNoCull(tex(material + (slot == EquipmentSlot.LEGS ? "_layer_2" : "_layer_1"))));
          m.renderToBuffer(pose, base, light, OverlayTexture.NO_OVERLAY);
-         if (slot == EquipmentSlot.HEAD && tier == 0 && g.isCosmic()) {
+         if (slot == EquipmentSlot.HEAD && tier == 0 && (g == GodType.ETERNITY || g == GodType.GALACTON)) {
             eyes(pose, buffers, m.head, stack, g == GodType.ETERNITY);
          }
          var extra = buffers.getBuffer(RenderType.armorCutoutNoCull(tex("acc_" + acc)));
@@ -159,6 +160,7 @@ final class GodArmor {
             register(ModItems.getServantArmor(g), "servant_" + g.id, "s_" + g.id, g, 2);
          }
       }
+      register(ModItems.LIFE_ARMOR, "divine_samsara_life", "samsara_life", GodType.SAMSARA, 0);
       register(ModItems.GUARD_ARMOR, "divine_guard", "guard", GodType.ARES, 1);
    }
 }

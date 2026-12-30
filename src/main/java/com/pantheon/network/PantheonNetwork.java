@@ -40,12 +40,13 @@ public class PantheonNetwork {
                   () -> {
                      GodType god = GodType.fromId(payload.godId());
                      if (god != null) {
-                        if (!player.isCreative() && player.level().dimension() != EternityRealm.KEY) {
+                        var me = PantheonSavedData.get(context.server()).getOrCreate(player.getUUID());
+                        if (!player.isCreative() && player.level().dimension() != EternityRealm.KEY && !(me.hasChosenGod && me.god == GodType.ETERNITY)) {
                            player.displayClientMessage(Component.literal("✦ Só a Eternidade pode mudar o seu deus. Coma um Coração do Vazio para ir até ela.").withStyle(ChatFormatting.RED), false);
                            return;
                         }
                         PantheonSavedData.PlayerData chosen = PantheonSavedData.get(context.server()).getOrCreate(player.getUUID());
-                        if (god.isCosmic() && !player.isCreative() && !chosen.cosmosUnlocked()) {
+                        if (!player.isCreative() && (god == GodType.SAMSARA ? !chosen.samsara : god.isCosmic() && !chosen.cosmosUnlocked())) {
                            return;
                         }
 
@@ -64,6 +65,7 @@ public class PantheonNetwork {
                         }
 
                         ModItems.equipGodArmor(player, god);
+                        chosen.form = 0;
                         PantheonSavedData data = PantheonSavedData.get(context.server());
                         data.setPlayerGod(player.getUUID(), god);
                         GodPowers.applyPassiveBuffs(player, god);
@@ -139,10 +141,7 @@ public class PantheonNetwork {
       pd.god = GodType.ANUBIS;
       data.setDirty();
       player.removeAllEffects();
-      var scale = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
-      if (scale != null) {
-         scale.setBaseValue(1.0);
-      }
+      GodPowers.resize(player, null);
       if (!player.isCreative() && !player.isSpectator()) {
          player.getAbilities().mayfly = false;
          player.getAbilities().flying = false;
@@ -214,6 +213,7 @@ public class PantheonNetwork {
       for (GodType g : GodType.values()) {
          out.append(pd.level(g)).append(',');
       }
+      out.append(pd.samsara ? 1 : 0);
       return out.toString();
    }
 
@@ -239,8 +239,17 @@ public class PantheonNetwork {
             GodPowers.tryCastActivePower(player, god);
             break;
          case "second_power":
-            if (pd.hasChosenGod && god == GodType.ETERNITY) {
+            if (god == GodType.ETERNITY) {
                GodPowers.castPlanets(player);
+            } else if (god == GodType.GALACTON) {
+               GodPowers.devourRay(player);
+            } else if (god == GodType.SAMSARA) {
+               GodPowers.changeForm(player);
+            }
+            break;
+         case "change_god":
+            if (god == GodType.ETERNITY) {
+               openGodScreen(player);
             }
             break;
          case "summon_captain":
