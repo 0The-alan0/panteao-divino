@@ -11,7 +11,7 @@ public final class EyeArt {
    };
 
    public static String of(GodType god, String art) {
-      return valid(art) ? art : PRESETS[1];
+      return valid(art) ? art : PRESETS[god == GodType.GALACTON ? 1 : 0];
    }
 
    public static boolean valid(String art) {
