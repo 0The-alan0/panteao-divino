@@ -154,6 +154,11 @@ public class ShotDriver implements ClientModInitializer {
       wear("eternity");
       cam(5, CameraType.THIRD_PERSON_BACK);
       shot(30, "12-eternidade-gigante");
+      cam(2, CameraType.THIRD_PERSON_FRONT);
+      shot(20, "12b-eternidade-frente");
+      open(5, () -> new com.pantheon.client.PreferencesScreen(null));
+      shot(30, "12c-preferencias");
+      close(5);
       at(5, () -> server(p -> com.pantheon.god.GodPowers.resize(p, null)));
       cam(1, CameraType.FIRST_PERSON);
       cmd(2, "gamemode creative");

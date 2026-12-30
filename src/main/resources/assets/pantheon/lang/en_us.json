@@ -403,7 +403,7 @@
  "screen.pantheon.become": "Become %s",
  "screen.pantheon.orders": "Orders",
  "screen.pantheon.preferences": "Preferences",
- "screen.pantheon.preferences.hint": "Pick your eye (Eternity and Galacton)",
+ "screen.pantheon.preferences.hint": "Tap a ready-made eye or draw your own",
  "eye.pantheon.style0": "Small",
  "eye.pantheon.style1": "Wide",
  "eye.pantheon.style2": "Big",
@@ -624,5 +624,6 @@
  "msg.pantheon.altar_wrong": "✦ Wrong order. Read the mural above the gate, left to right.",
  "msg.pantheon.gate": "✦ The soul gate has opened!",
  "msg.pantheon.samsara_won": "✦ You beat the cycle. Samsara is now available in Eternity’s Cosmos.",
- "key.pantheon.change_god": "Change god (Eternity)"
+ "key.pantheon.change_god": "Change god (Eternity)",
+ "screen.pantheon.draw_eye": "Draw your eye"
 }

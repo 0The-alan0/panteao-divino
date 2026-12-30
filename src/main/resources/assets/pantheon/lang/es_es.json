@@ -11,7 +11,7 @@
  "screen.pantheon.become": "Convertirse en %s",
  "screen.pantheon.orders": "Órdenes",
  "screen.pantheon.preferences": "Preferencias",
- "screen.pantheon.preferences.hint": "Elige tu ojo (Eternidad y Galacton)",
+ "screen.pantheon.preferences.hint": "Toca un ojo listo o dibuja el tuyo",
  "eye.pantheon.style0": "Pequeño",
  "eye.pantheon.style1": "Ancho",
  "eye.pantheon.style2": "Grande",
@@ -624,5 +624,6 @@
  "msg.pantheon.altar_wrong": "✦ Orden incorrecto. Mira el mural sobre la puerta, de izquierda a derecha.",
  "msg.pantheon.gate": "✦ ¡La puerta de las almas se abrió!",
  "msg.pantheon.samsara_won": "✦ Venciste el ciclo. Samsara ya está en el Cosmos de la Eternidad.",
- "key.pantheon.change_god": "Cambiar de dios (Eternidad)"
+ "key.pantheon.change_god": "Cambiar de dios (Eternidad)",
+ "screen.pantheon.draw_eye": "Dibuja tu ojo"
 }

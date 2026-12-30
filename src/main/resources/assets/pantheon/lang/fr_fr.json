@@ -11,7 +11,7 @@
  "screen.pantheon.become": "Devenir %s",
  "screen.pantheon.orders": "Ordres",
  "screen.pantheon.preferences": "Préférences",
- "screen.pantheon.preferences.hint": "Choisissez votre œil (Éternité et Galacton)",
+ "screen.pantheon.preferences.hint": "Touchez un œil prêt ou dessinez le vôtre",
  "eye.pantheon.style0": "Petit",
  "eye.pantheon.style1": "Large",
  "eye.pantheon.style2": "Grand",
@@ -624,5 +624,6 @@
  "msg.pantheon.altar_wrong": "✦ Mauvais ordre. Lisez la fresque au-dessus de la porte, de gauche à droite.",
  "msg.pantheon.gate": "✦ La porte des âmes s’est ouverte !",
  "msg.pantheon.samsara_won": "✦ Vous avez vaincu le cycle. Samsara est disponible dans le Cosmos.",
- "key.pantheon.change_god": "Changer de dieu (Éternité)"
+ "key.pantheon.change_god": "Changer de dieu (Éternité)",
+ "screen.pantheon.draw_eye": "Dessinez votre œil"
 }

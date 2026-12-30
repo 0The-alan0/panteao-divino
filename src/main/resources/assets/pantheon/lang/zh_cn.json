@@ -11,7 +11,7 @@
  "screen.pantheon.become": "成为%s",
  "screen.pantheon.orders": "指令",
  "screen.pantheon.preferences": "偏好",
- "screen.pantheon.preferences.hint": "选择你的眼睛(永恒与Galacton)",
+ "screen.pantheon.preferences.hint": "选择现成的眼睛或自己绘制",
  "eye.pantheon.style0": "小",
  "eye.pantheon.style1": "宽",
  "eye.pantheon.style2": "大",
@@ -624,5 +624,6 @@
  "msg.pantheon.altar_wrong": "✦ 顺序错误。请从左到右查看大门上方的壁画。",
  "msg.pantheon.gate": "✦ 灵魂之门开启了!",
  "msg.pantheon.samsara_won": "✦ 你战胜了轮回。现在可在宇宙中选择轮回。",
- "key.pantheon.change_god": "更换神祇(永恒)"
+ "key.pantheon.change_god": "更换神祇(永恒)",
+ "screen.pantheon.draw_eye": "绘制你的眼睛"
 }

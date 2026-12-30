@@ -379,7 +379,7 @@
  "screen.pantheon.become": "Tornar-se %s",
  "screen.pantheon.orders": "Ordens",
  "screen.pantheon.preferences": "Preferências",
- "screen.pantheon.preferences.hint": "Escolha o seu olho (vale para Eternidade e Galacton)",
+ "screen.pantheon.preferences.hint": "Toque num olho pronto ou desenhe o seu",
  "eye.pantheon.style0": "Pequeno",
  "eye.pantheon.style1": "Largo",
  "eye.pantheon.style2": "Grande",
@@ -600,5 +600,6 @@
  "msg.pantheon.altar_wrong": "✦ Ordem errada. Olhe o mural acima do portão, da esquerda para a direita.",
  "msg.pantheon.gate": "✦ O portão das almas se abriu!",
  "msg.pantheon.samsara_won": "✦ Você venceu o ciclo. Samsara agora espera por você na Eternidade, no Cosmos.",
- "key.pantheon.change_god": "Trocar de deus (Eternidade)"
+ "key.pantheon.change_god": "Trocar de deus (Eternidade)",
+ "screen.pantheon.draw_eye": "Desenhe o seu olho"
 }

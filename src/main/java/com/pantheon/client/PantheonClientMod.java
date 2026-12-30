@@ -76,6 +76,11 @@ public class PantheonClientMod implements ClientModInitializer {
       EntityRendererRegistry.register(ModEntities.BOSS, SamsaraBossRenderer::new);
       EntityRendererRegistry.register(ModEntities.EFFECT, EffectRenderer::new);
       CosmicRender.register();
+      net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+         if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player) {
+            helper.register(new EternityAura(player));
+         }
+      });
       GodArmor.registerAll();
       EntityRendererRegistry.register(ModEntities.CITIZEN, CitizenRenderer::new);
       openGodsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pantheon.second_power", Type.KEYSYM, 71, "key.categories.pantheon"));

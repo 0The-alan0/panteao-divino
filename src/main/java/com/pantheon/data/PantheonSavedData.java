@@ -86,6 +86,7 @@ public class PantheonSavedData extends SavedData {
          d.returnDim = p.getString("ReturnDim");
          d.servantOf = p.getString("ServantOf");
          d.eye = p.getInt("Eye");
+         d.eyeArt = p.getString("EyeArt");
          d.samsara = p.getBoolean("Samsara");
          d.form = p.getInt("Form");
          d.master = p.getString("Master");
@@ -126,6 +127,7 @@ public class PantheonSavedData extends SavedData {
          p.putString("ReturnDim", d.returnDim);
          p.putString("ServantOf", d.servantOf);
          p.putInt("Eye", d.eye);
+         p.putString("EyeArt", d.eyeArt);
          p.putBoolean("Samsara", d.samsara);
          p.putInt("Form", d.form);
          p.putString("Master", d.master);
@@ -160,6 +162,7 @@ public class PantheonSavedData extends SavedData {
       public String returnDim = "";
       public String servantOf = "";
       public int eye = 0;
+      public String eyeArt = "";
       public boolean samsara = false;   // venceu o boss
       public int form = 0;              // 0 morte, 1 vida
       public String master = "";

@@ -147,11 +147,17 @@ public class ModItems {
          }
          ItemStack piece = new ItemStack(set[i]);
          if (i == 0 && (god == GodType.ETERNITY || god == GodType.GALACTON)) {
-            int eye = com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).eye;
-            piece.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(eye));
+            paintEyes(piece, com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()));
          }
          player.setItemSlot(slots[i], piece);
       }
+   }
+
+   public static void paintEyes(ItemStack helmet, com.pantheon.data.PantheonSavedData.PlayerData pd) {
+      helmet.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(pd.eye));
+      var tag = new net.minecraft.nbt.CompoundTag();
+      tag.putString("eye", pd.eyeArt);
+      helmet.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
    }
 
    private static Item[] armorSet(String prefix, Holder<ArmorMaterial> mat) {

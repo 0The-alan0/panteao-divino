@@ -17,6 +17,12 @@ public class EternityRenderer extends HumanoidMobRenderer<EternityEntity, Humano
 
    public EternityRenderer(EntityRendererProvider.Context ctx) {
       super(ctx, new Sitting(ctx.bakeLayer(ModelLayers.PLAYER)), 0.0F);
+      this.addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<EternityEntity, HumanoidModel<EternityEntity>>(this) {
+         @Override
+         public void render(PoseStack pose, MultiBufferSource buffers, int light, EternityEntity e, float a, float b, float c, float d, float f, float g) {
+            GodArmor.eyes(pose, buffers, this.getParentModel().head, net.minecraft.world.item.ItemStack.EMPTY, com.pantheon.god.GodType.ETERNITY);
+         }
+      });
    }
 
    private static class Sitting extends HumanoidModel<EternityEntity> {
@@ -40,7 +46,11 @@ public class EternityRenderer extends HumanoidMobRenderer<EternityEntity, Humano
    @Override
    public void render(EternityEntity e, float yaw, float delta, PoseStack pose, MultiBufferSource buffers, int light) {
       super.render(e, yaw, delta, pose, buffers, light);
-      float age = e.tickCount + delta;
+      aura(pose, buffers, e.tickCount + delta);
+   }
+
+   // planetas e aureola, iguais no ser do trono e no jogador
+   static void aura(PoseStack pose, MultiBufferSource buffers, float age) {
       // planetas em orbita
       for (int i = 0; i < 4; i++) {
          pose.pushPose();

@@ -87,7 +87,10 @@ final class GodArmor {
             : RenderType.armorCutoutNoCull(tex(material + (slot == EquipmentSlot.LEGS ? "_layer_2" : "_layer_1"))));
          m.renderToBuffer(pose, base, light, OverlayTexture.NO_OVERLAY);
          if (slot == EquipmentSlot.HEAD && tier == 0 && (g == GodType.ETERNITY || g == GodType.GALACTON)) {
-            eyes(pose, buffers, m.head, stack, g == GodType.ETERNITY);
+            eyes(pose, buffers, m.head, stack, g);
+         }
+         if (g == GodType.ETERNITY && tier == 0) {
+            return;   // o mesmo corpo liso do ser do trono, sem enfeites
          }
          var extra = buffers.getBuffer(RenderType.armorCutoutNoCull(tex("acc_" + acc)));
          String k = g.id + tier;
@@ -117,23 +120,34 @@ final class GodArmor {
       }, set[0], set[1], set[2], set[3]);
    }
 
-// olhos brilhantes: Eternidade tem um so (branco); Galacton tem dois (azuis)
+// olhos desenhados e brilhantes: Eternidade mostra um so
    static void eyes(PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers,
-         net.minecraft.client.model.geom.ModelPart head, net.minecraft.world.item.ItemStack stack, boolean one) {
+         net.minecraft.client.model.geom.ModelPart head, net.minecraft.world.item.ItemStack stack, GodType god) {
       var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
-      int v = data == null ? 0 : data.value();
-      int style = v % 3;
+      var custom = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+      String art = com.pantheon.god.EyeArt.of(god, custom == null ? "" : custom.copyTag().getString("eye"));
+      boolean one = god == GodType.ETERNITY, right = data != null && data.value() >= 3;
       pose.pushPose();
       head.translateAndRotate(pose);
       var c = buffers.getBuffer(RenderType.eyes(tex_white()));
-      float w = style == 0 ? 1 : 2, h = style == 2 ? 2 : 1;
-      boolean right = v >= 3;
+      float px = 0.42F / 16F;
       for (int side = -1; side <= 1; side += 2) {
          if (one && (side > 0) == right) {
             continue;
          }
-         float x0 = side < 0 ? -1 - w : 1, y0 = -3 - h;
-         quad(pose.last(), c, x0 / 16F, y0 / 16F, (x0 + w) / 16F, (y0 + h) / 16F, -5.2F / 16F, one ? 0xFFFFFF : 0x40B8FF);
+         float left = side < 0 ? -3.9F / 16F : 0.54F / 16F;
+         for (int i = 0; i < art.length(); i++) {
+            char k = art.charAt(i);
+            if (k == '.') {
+               continue;
+            }
+            int col = i % 8, row = i / 8;
+            if (side > 0) {
+               col = 7 - col;   // o outro olho e espelhado
+            }
+            float x = left + col * px, y = -5.0F / 16F + row * px;
+            quad(pose.last(), c, x, y, x + px, y + px, -5.2F / 16F, com.pantheon.god.EyeArt.PALETTE[k - '0']);
+         }
       }
       pose.popPose();
    }

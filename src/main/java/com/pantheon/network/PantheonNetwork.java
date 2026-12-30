@@ -184,11 +184,15 @@ public class PantheonNetwork {
       PantheonSavedData data = PantheonSavedData.get(player.server);
       PantheonSavedData.PlayerData pd = data.getOrCreate(player.getUUID());
       String arg = action.substring(action.indexOf('_') + 1);
-      if (action.startsWith("eye_")) {
-         pd.eye = Math.max(0, Math.min(5, Integer.parseInt(arg)));
+      if (action.startsWith("eye_") || action.startsWith("eyeart_")) {
+         if (action.startsWith("eye_")) {
+            pd.eye = Integer.parseInt(arg) >= 3 ? 3 : 0;   // lado do olho da Eternidade
+         } else if (com.pantheon.god.EyeArt.valid(arg)) {
+            pd.eyeArt = arg;
+         }
          var head = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
          if (ModItems.isGodArmor(head)) {
-            head.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(pd.eye));
+            ModItems.paintEyes(head, pd);
          }
       } else if (action.startsWith("dismiss_")) {
          KingdomManager.dismissServants(player, Math.max(1, Math.min(10, Integer.parseInt(arg))));
@@ -221,7 +225,7 @@ public class PantheonNetwork {
       PantheonSavedData data = PantheonSavedData.get(player.server);
       PantheonSavedData.PlayerData pd = data.getOrCreate(player.getUUID());
       GodType god = pd.god;
-      if (action.matches("(eye|dismiss|role|kick)_.+")) {
+      if (action.matches("(eye|eyeart|dismiss|role|kick)_.+")) {
          actionWithArgument(player, action);
          return;
       }

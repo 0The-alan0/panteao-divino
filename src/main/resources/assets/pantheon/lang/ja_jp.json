@@ -11,7 +11,7 @@
  "screen.pantheon.become": "%sになる",
  "screen.pantheon.orders": "命令",
  "screen.pantheon.preferences": "設定",
- "screen.pantheon.preferences.hint": "目を選択 (エタニティとギャラクトン)",
+ "screen.pantheon.preferences.hint": "目を選ぶか自分で描こう",
  "eye.pantheon.style0": "小",
  "eye.pantheon.style1": "横長",
  "eye.pantheon.style2": "大",
@@ -624,5 +624,6 @@
  "msg.pantheon.altar_wrong": "✦ 順番が違う。門の上の壁画を左から読もう。",
  "msg.pantheon.gate": "✦ 魂の門が開いた!",
  "msg.pantheon.samsara_won": "✦ 輪廻を制した。コスモスでサンサーラを選べる。",
- "key.pantheon.change_god": "神を変える (エタニティ)"
+ "key.pantheon.change_god": "神を変える (エタニティ)",
+ "screen.pantheon.draw_eye": "目を描く"
 }
