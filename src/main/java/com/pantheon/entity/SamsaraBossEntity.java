@@ -7,7 +7,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -446,10 +445,5 @@ public class SamsaraBossEntity extends Monster {
          this.spawnAtLocation(new ItemStack(Items.NETHER_STAR));
          EffectEntity.spawn(w, this.position(), EffectEntity.COSMOS, 0, 80, 14.0F);
       }
-   }
-
-   @Override
-   protected void addAdditionalSaveData(CompoundTag nbt) {
-      super.addAdditionalSaveData(nbt);
    }
 }
