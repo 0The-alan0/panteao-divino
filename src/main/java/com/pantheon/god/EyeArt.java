@@ -6,12 +6,12 @@ public final class EyeArt {
    public static final int[] PALETTE = {0xFFFFFF, 0xC9D6FF, 0x40E0FF, 0x2858E8, 0x7A2CE0, 0xE860E8, 0xFFD040, 0xE02838, 0x08060F};
    public static final String[] PRESETS = {
       "..00",   // 2 pixels brancos
-      "..03",   // 2 pixels, branco e azul
+      "..23",   // 2 pixels azuis (o padrao)
       "0404"    // 4 pixels, branco e roxo
    };
 
    public static String of(GodType god, String art) {
-      return valid(art) ? art : PRESETS[god == GodType.GALACTON ? 1 : 0];
+      return valid(art) ? art : PRESETS[1];
    }
 
    public static boolean valid(String art) {

@@ -129,6 +129,29 @@ final class GodArmor {
       boolean one = god == GodType.ETERNITY, right = data != null && data.value() >= 3;
       pose.pushPose();
       head.translateAndRotate(pose);
+      // brilho em volta, na cor do olho
+      var glow = buffers.getBuffer(RenderType.entityTranslucentEmissive(tex_white()));
+      int tint = 0x2858E8;
+      for (char k : art.toCharArray()) {
+         if (k != '.') {
+            tint = com.pantheon.god.EyeArt.PALETTE[k - '0'];
+         }
+      }
+      float top = art.startsWith("..") ? -4.0F : -5.0F;   // olho de 2 pixels ou de 4
+      for (int side = -1; side <= 1; side += 2) {
+         if (one && (side > 0) == right) {
+            continue;
+         }
+         float x0 = side < 0 ? -3.0F : 1.0F;
+         for (int ring = 1; ring <= 3; ring++) {
+            float g = ring * 0.35F, z = (-5.19F + ring * 0.02F) / 16F;
+            float[][] v = {{x0 - g, top - g}, {x0 - g, -3.0F + g}, {x0 + 2 + g, -3.0F + g}, {x0 + 2 + g, top - g}};
+            for (float[] p : v) {
+               glow.addVertex(pose.last(), p[0] / 16F, p[1] / 16F, z).setColor((110 - ring * 28) << 24 | tint).setUv(0.5F, 0.5F)
+                  .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose.last(), 0.0F, 0.0F, -1.0F);
+            }
+         }
+      }
       var c = buffers.getBuffer(RenderType.eyes(tex_white()));
       float px = 1.0F / 16F;   // um pixel do rosto
       for (int side = -1; side <= 1; side += 2) {
