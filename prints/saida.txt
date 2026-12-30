@@ -1,17 +1,17 @@
-[13:41:23] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
-[13:41:24] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
-[13:41:24] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
-[13:41:24] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
-[13:41:24] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
-[13:41:25] [Datafixer Bootstrap/INFO] (Minecraft) 226 Datafixer optimizations took 352 milliseconds
-[13:41:29] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[13:41:29] [Render thread/INFO] (Minecraft) Setting user: Player567
-[13:41:29] [Render thread/ERROR] (Minecraft) No data fixer registered for planet
-[13:41:29] [Render thread/ERROR] (Minecraft) No data fixer registered for void_arrow
-[13:41:29] [Render thread/ERROR] (Minecraft) No data fixer registered for samsara_boss
-[13:41:29] [Render thread/INFO] (pantheon) Panteão Divino carregado com sucesso!
-[13:41:29] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
-[13:41:30] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[13:49:49] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[13:49:50] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[13:49:50] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
+[13:49:50] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
+[13:49:51] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[13:49:52] [Datafixer Bootstrap/INFO] (Minecraft) 226 Datafixer optimizations took 500 milliseconds
+[13:49:59] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[13:49:59] [Render thread/INFO] (Minecraft) Setting user: Player15
+[13:49:59] [Render thread/ERROR] (Minecraft) No data fixer registered for planet
+[13:49:59] [Render thread/ERROR] (Minecraft) No data fixer registered for void_arrow
+[13:49:59] [Render thread/ERROR] (Minecraft) No data fixer registered for samsara_boss
+[13:49:59] [Render thread/INFO] (pantheon) Panteão Divino carregado com sucesso!
+[13:50:00] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[13:50:00] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
 	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?]
 	at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
 	at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
@@ -20,29 +20,30 @@
 		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar:?]
 		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
 --
-[13:41:38] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[13:50:08] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
 	at knot/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 	at knot/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:116) ~[minecraft-merged-b4d93de455-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
 --
-[13:43:02] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver apos castelo: servos=3 presos=0 deus=true
-[13:43:03] [Render thread/INFO] (Minecraft) [System] [CHAT] ✦ You renounced your power and are human again.
-[13:43:04] [Render thread/INFO] (Minecraft) [System] [CHAT] ✦ You are a normal human. Eat a Void Heart to choose a god.
-[13:43:05] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver apos renunciar: servos=0 presos=0 deus=false
-[13:43:13] [Server thread/INFO] (Minecraft) Player567 has made the advancement [We Need to Go Deeper]
-[13:43:13] [Render thread/INFO] (Minecraft) [System] [CHAT] Player567 has made the advancement [We Need to Go Deeper]
-[13:43:15] [Render thread/INFO] (Minecraft) Loaded 70 advancements
+[13:51:33] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver apos castelo: servos=3 presos=0 deus=true
+[13:51:35] [Render thread/INFO] (Minecraft) [System] [CHAT] ✦ You renounced your power and are human again.
+[13:51:36] [Render thread/INFO] (Minecraft) [System] [CHAT] ✦ You are a normal human. Eat a Void Heart to choose a god.
+[13:51:37] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver apos renunciar: servos=0 presos=0 deus=false
+[13:51:44] [Server thread/INFO] (Minecraft) Player15 has made the advancement [We Need to Go Deeper]
+[13:51:44] [Render thread/INFO] (Minecraft) [System] [CHAT] Player15 has made the advancement [We Need to Go Deeper]
+[13:51:47] [Render thread/INFO] (Minecraft) Loaded 31 advancements
 --
-[13:43:19] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver santuario BlockPos{x=72, y=60, z=0}
-[13:43:28] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver boss=1
-[13:43:57] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver forma=1 vida=400.0
-[13:43:58] [Render thread/INFO] (Minecraft) [System] [CHAT] ✦ You beat the cycle. Samsara is now available in Eternity’s Cosmos.
-[13:43:58] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver liberou=true
-[13:44:08] [Render thread/INFO] (Minecraft) Stopping!
-[13:44:08] [Server thread/INFO] (Minecraft) Player567 lost connection: Disconnected
-[13:44:08] [Server thread/INFO] (Minecraft) Player567 left the game
-[13:44:08] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
-[13:44:08] [Server thread/INFO] (Minecraft) Stopping server
-[13:44:08] [Server thread/INFO] (Minecraft) Saving players
-[13:44:08] [Server thread/INFO] (Minecraft) Saving worlds
-[13:44:08] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[13:51:51] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver santuario BlockPos{x=72, y=60, z=0}
+[13:51:51] [Render thread/INFO] (Minecraft) Loaded 31 advancements
+[13:51:59] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver boss=1
+[13:52:29] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver forma=1 vida=400.0
+[13:52:29] [Render thread/INFO] (Minecraft) [System] [CHAT] ✦ You beat the cycle. Samsara is now available in Eternity’s Cosmos.
+[13:52:30] [Server thread/INFO] (Minecraft) [STDOUT]: ShotDriver liberou=true
+[13:52:39] [Render thread/INFO] (Minecraft) Stopping!
+[13:52:40] [Server thread/INFO] (Minecraft) Player15 lost connection: Disconnected
+[13:52:40] [Server thread/INFO] (Minecraft) Player15 left the game
+[13:52:40] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[13:52:40] [Server thread/INFO] (Minecraft) Stopping server
+[13:52:40] [Server thread/INFO] (Minecraft) Saving players
+[13:52:40] [Server thread/INFO] (Minecraft) Saving worlds
+[13:52:40] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
