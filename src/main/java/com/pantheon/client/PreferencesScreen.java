@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 // Preferencias: tres olhos prontos em imagem, editor para desenhar o seu e o lado da Eternidade.
 public class PreferencesScreen extends Screen {
-   private static final int CELL = 13;
+   private static final int CELL = 32;
    private static final char[] art = EyeArt.PRESETS[0].toCharArray();
    private static int color = 0;
    private final Screen back;
@@ -49,6 +49,13 @@ public class PreferencesScreen extends Screen {
       }
    }
 
+   // um rosto de 8x8 pixels com os dois olhos no lugar
+   private static void face(GuiGraphics g, int x, int y, String art, int p) {
+      g.fill(x, y, x + 8 * p, y + 8 * p, 0xFF17112A);
+      eye(g, x + p, y + 3 * p, art, p);
+      eye(g, x + 5 * p, y + 3 * p, mirror(art), p);
+   }
+
    @Override
    public void render(GuiGraphics g, int mx, int my, float delta) {
       super.render(g, mx, my, delta);
@@ -59,21 +66,17 @@ public class PreferencesScreen extends Screen {
          int x = cx - 100 + i * 70, y = t + 30;
          g.fill(x, y, x + 60, y + 44, 0xFF141024);
          g.renderOutline(x, y, 60, 44, in(mx, my, x, y, 60, 44) ? 0xFFFFD15C : 0xFF5A5288);
-         eye(g, x + 6, y + 4, EyeArt.PRESETS[i], 6);
+         face(g, x + 14, y + 6, EyeArt.PRESETS[i], 4);
       }
       g.drawCenteredString(this.font, Component.translatable("screen.pantheon.draw_eye"), cx, t + 80, 0xFFD9A8FF);
-      int gx = cx - 4 * CELL - 40, gy = t + 92;
+      int gx = cx - 80, gy = t + 92;
       for (int i = 0; i < art.length; i++) {
          int x = gx + i % EyeArt.W * CELL, y = gy + i / EyeArt.W * CELL;
          g.fill(x, y, x + CELL, y + CELL, 0xFF3D3660);
          g.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, art[i] == '.' ? 0xFF17142A : 0xFF000000 | EyeArt.PALETTE[art[i] - '0']);
       }
       // previa: como fica na cabeca
-      int hx = gx + 8 * CELL + 16;
-      g.fill(hx, gy, hx + 64, gy + 64, 0xFF07040F);
-      String now = new String(art);
-      eye(g, hx + 5, gy + 20, now, 3);
-      eye(g, hx + 35, gy + 20, mirror(now), 3);
+      face(g, cx + 8, gy, new String(art), 8);
       for (int i = 0; i <= EyeArt.PALETTE.length; i++) {   // cores; a ultima e a borracha
          int x = cx - 100 + i * 20, y = t + 180;
          g.fill(x, y, x + 18, y + 18, i == color ? 0xFFFFD15C : 0xFF5A5288);
@@ -97,7 +100,7 @@ public class PreferencesScreen extends Screen {
    }
 
    private boolean paint(double mx, double my) {
-      int gx = this.width / 2 - 4 * CELL - 40, gy = top() + 92;
+      int gx = this.width / 2 - 80, gy = top() + 92;
       if (!in(mx, my, gx, gy, EyeArt.W * CELL, EyeArt.H * CELL)) {
          return false;
       }
@@ -131,7 +134,7 @@ public class PreferencesScreen extends Screen {
 
    @Override
    public boolean mouseReleased(double mx, double my, int button) {
-      if (in(mx, my, this.width / 2 - 4 * CELL - 40, top() + 92, EyeArt.W * CELL, EyeArt.H * CELL)) {
+      if (in(mx, my, this.width / 2 - 80, top() + 92, EyeArt.W * CELL, EyeArt.H * CELL)) {
          send("eyeart_" + new String(art));   // salva o desenho ao soltar
       }
       return super.mouseReleased(mx, my, button);

@@ -130,20 +130,20 @@ final class GodArmor {
       pose.pushPose();
       head.translateAndRotate(pose);
       var c = buffers.getBuffer(RenderType.eyes(tex_white()));
-      float px = 0.42F / 16F;
+      float px = 1.0F / 16F;   // um pixel do rosto
       for (int side = -1; side <= 1; side += 2) {
          if (one && (side > 0) == right) {
             continue;
          }
-         float left = side < 0 ? -3.9F / 16F : 0.54F / 16F;
+         float left = side < 0 ? -3.0F / 16F : 1.0F / 16F;
          for (int i = 0; i < art.length(); i++) {
             char k = art.charAt(i);
             if (k == '.') {
                continue;
             }
-            int col = i % 8, row = i / 8;
+            int col = i % com.pantheon.god.EyeArt.W, row = i / com.pantheon.god.EyeArt.W;
             if (side > 0) {
-               col = 7 - col;   // o outro olho e espelhado
+               col = com.pantheon.god.EyeArt.W - 1 - col;   // o outro olho e espelhado
             }
             float x = left + col * px, y = -5.0F / 16F + row * px;
             quad(pose.last(), c, x, y, x + px, y + px, -5.2F / 16F, com.pantheon.god.EyeArt.PALETTE[k - '0']);
