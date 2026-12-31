@@ -59,6 +59,11 @@ final class GodArmor {
          case SOBEK -> new float[]{-2.5F,-4,-10,5,2,5,0, -1,-10,-3,2,2,2,0, -1,-10,1,2,2,2,0};
          case GALACTON -> new float[]{-7,-20,-1,2,14,2,-8, 5,-20,-1,2,14,2,8, -6,-10,-5,12,2,1.5F,0, -9,-12,-1,3,2,2,0, 6,-12,-1,3,2,2,0};
          case SAMSARA -> new float[]{-6,-14,-1,2,7,1.5F,-30, 4,-14,-1,2,7,1.5F,30, -5,-11,-5,10,2,1.5F,0, -1,-15,-4.5F,2,5,1,0, -7,-18,-1,2,5,1.5F,-55, 5,-18,-1,2,5,1.5F,55};
+         case GOLEM -> new float[]{-1,-4,-7,2,4,2,0, -4,-11,-4,2,3,2,0, -1,-12,-4,2,4,2,0, 2,-11,-4,2,3,2,0};
+         case BLAZE -> new float[]{-8,-10,-1,2,7,2,0, 6,-10,-1,2,7,2,0, -1,-14,5,2,7,2,0, -6,-13,-6,2,5,2,0, 4,-13,-6,2,5,2,0};
+         case ENDERMAN -> new float[]{-5,-13,-1,2,6,2,-20, 3,-13,-1,2,6,2,20};
+         case STEVE -> new float[]{-4.5F,-8.8F,-4.5F,9,1,9,0};
+         case ALEX -> new float[]{2.5F,-6,4,2.5F,9,2,-10};
          case SKADI -> new float[]{-6,-12,-2,2,6,2,-18, 4,-12,-2,2,6,2,18, -5,-9.5F,-5,10,2,1.5F,0};
       };
    }
@@ -86,7 +91,7 @@ final class GodArmor {
          var base = buffers.getBuffer(cosmic ? RenderType.endPortal()
             : RenderType.armorCutoutNoCull(tex(material + (slot == EquipmentSlot.LEGS ? "_layer_2" : "_layer_1"))));
          m.renderToBuffer(pose, base, light, OverlayTexture.NO_OVERLAY);
-         if (slot == EquipmentSlot.HEAD && tier == 0 && (g == GodType.ETERNITY || g == GodType.GALACTON)) {
+         if (slot == EquipmentSlot.HEAD && tier == 0 && (g == GodType.ETERNITY || g == GodType.GALACTON || g == GodType.STEVE || g == GodType.ALEX)) {
             eyes(pose, buffers, m.head, stack, g);
          }
          if (g == GodType.ETERNITY && tier == 0) {

@@ -37,10 +37,16 @@ public class GodSelectionScreen extends Screen {
    }
 
    private boolean locked(GodDomain d) {
+      if (d == GodDomain.VANILLA) {
+         return !PantheonClientMod.vanillaUnlocked();
+      }
       return d == GodDomain.COSMIC && !PantheonClientMod.cosmosUnlocked() && !PantheonClientMod.samsaraUnlocked();
    }
 
    private static boolean locked(GodType g) {
+      if (g.isVanilla()) {
+         return !PantheonClientMod.vanillaUnlocked();
+      }
       return g == GodType.SAMSARA ? !PantheonClientMod.samsaraUnlocked() : g.isCosmic() && !PantheonClientMod.cosmosUnlocked();
    }
 
@@ -80,7 +86,8 @@ public class GodSelectionScreen extends Screen {
          if (locked(d)) {
             padlock(g, x + 86, y + (dh - 14) / 2);
             if (hover) {
-               tip = List.of(Component.translatable("screen.pantheon.locked"),
+               tip = d == GodDomain.VANILLA ? List.of(Component.translatable("screen.pantheon.locked"),
+                  Component.translatable("screen.pantheon.vanilla_hint")) : List.of(Component.translatable("screen.pantheon.locked"),
                   Component.translatable("screen.pantheon.locked_hint", PantheonClientMod.levelTenCount()));
             }
          }

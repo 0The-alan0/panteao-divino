@@ -288,7 +288,7 @@ public class KingdomManager {
       List<GodType> candidates = new ArrayList<>();
 
       for (GodType g : GodType.values()) {
-         if (g != playerGod && !g.isCosmic() && (playerGod.domain.isAquatic() ? g.domain.isAquatic() || g == GodType.HADES : g.domain != playerGod.domain)) {
+         if (g != playerGod && !g.isCosmic() && !g.isVanilla() && (playerGod.domain.isAquatic() ? g.domain.isAquatic() || g == GodType.HADES : g.domain != playerGod.domain)) {
             candidates.add(g);
          }
       }

@@ -47,7 +47,7 @@ public class GodPowers {
          resize(player, god);
          int dur = 280;
          boolean flies = god == GodType.ZEUS || god == GodType.KHONSHU || god == GodType.RA || god == GodType.APOLO || god.isCosmic()
-            || god == GodType.HERMES || god == GodType.BOREAS;
+            || god == GodType.HERMES || god == GodType.BOREAS || god == GodType.BLAZE;
          if (!player.isCreative() && !player.isSpectator() && player.getAbilities().mayfly != flies) {
             player.getAbilities().mayfly = flies;
             if (!flies) {
@@ -59,7 +59,32 @@ public class GodPowers {
 
          player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, 1, true, false));
          player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, dur, 1, true, false));
+         levelBuffs(player, god, dur);
          switch (god) {
+            case GOLEM:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, dur, 3, true, false));
+               break;
+            case BLAZE:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, dur, 0, true, false));
+               break;
+            case ENDERMAN:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 2, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 360, 0, true, false));
+               break;
+            case STEVE:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, dur, 2, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, 2, true, false));
+               break;
+            case ALEX:
+               player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, dur, 0, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, dur, 1, true, false));
+               player.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, dur, 0, true, false));
+               break;
             case SKADI:
                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, 1, true, false));
                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 0, true, false));
@@ -177,7 +202,60 @@ public class GodPowers {
       }
    }
 
+   // Niveis 10 e 20 dao mais coracoes, regeneracao, forca e defesa
+   private static void levelBuffs(ServerPlayer player, GodType god, int dur) {
+      if (god.isCosmic()) {
+         return;
+      }
+      int level = com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).level(god);
+      if (level < 10) {
+         return;
+      }
+      boolean max = level >= 20;
+      player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, dur, max ? 8 : 4, true, false));
+      player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, dur, max ? 2 : 1, true, false));
+      player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dur, max ? 3 : 2, true, false));
+      player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, max ? 2 : 1, true, false));
+      player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, max ? 1 : 0, true, false));
+   }
+
+   private static void vanillaPower(ServerPlayer player, GodType god) {
+      ServerLevel world = player.serverLevel();
+      Vec3 o = player.position();
+      if (god == GodType.ENDERMAN) {
+         Vec3 eye = player.getEyePosition();
+         var hit = world.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(player.getViewVector(1.0F).scale(32.0)),
+            net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+         Vec3 to = hit.getLocation().subtract(player.getViewVector(1.0F).scale(1.0));
+         world.sendParticles(ParticleTypes.PORTAL, o.x, o.y + 1.0, o.z, 60, 0.4, 0.8, 0.4, 0.3);
+         player.teleportTo(to.x, to.y, to.z);
+         player.resetFallDistance();
+         world.sendParticles(ParticleTypes.PORTAL, to.x, to.y + 1.0, to.z, 60, 0.4, 0.8, 0.4, 0.3);
+         world.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
+      } else {
+         var particle = god == GodType.BLAZE ? ParticleTypes.FLAME : god == GodType.ALEX ? ParticleTypes.SPLASH : ParticleTypes.CAMPFIRE_COSY_SMOKE;
+         world.sendParticles(particle, o.x, o.y + 0.5, o.z, 150, 5.0, 0.8, 5.0, 0.05);
+         world.playSound(null, player.blockPosition(), god == GodType.BLAZE ? SoundEvents.BLAZE_SHOOT
+            : god == GodType.ALEX ? SoundEvents.PLAYER_SPLASH_HIGH_SPEED : SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.2F, 0.7F);
+         for (LivingEntity t : enemies(player, 12.0)) {
+            t.hurt(world.damageSources().playerAttack(player), god == GodType.GOLEM ? 26.0F : 20.0F);
+            if (god == GodType.BLAZE) {
+               t.igniteForSeconds(8.0F);
+            } else {
+               pushOut(o, t, god == GodType.ALEX ? 2.2 : 1.2, god == GodType.ALEX ? 0.5 : 1.1);
+            }
+         }
+         if (god == GodType.ALEX) {
+            player.heal(14.0F);
+         }
+      }
+   }
+
    public static void castActivePower(ServerPlayer player, GodType god) {
+      if (god.isVanilla()) {
+         vanillaPower(player, god);
+         return;
+      }
       PowerFx.start(player, god, com.pantheon.data.PantheonSavedData.get(player.server).getOrCreate(player.getUUID()).level(god));
       if (god == GodType.GALACTON) {
          devour(player);

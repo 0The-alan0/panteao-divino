@@ -27,6 +27,7 @@ final class Loot {
             case WINTER -> new Item[]{Items.SNOWBALL, Items.ICE, Items.PACKED_ICE, Items.SWEET_BERRIES, Items.COOKED_SALMON, Items.RABBIT_HIDE};
             case UNDERWORLD -> new Item[]{Items.NETHERRACK, Items.NETHER_BRICK, Items.SOUL_SAND, Items.QUARTZ, Items.MAGMA_CREAM, Items.BLACKSTONE};
             case ASGARD -> new Item[]{Items.OAK_LOG, Items.COOKED_BEEF, Items.HONEY_BOTTLE, Items.IRON_NUGGET, Items.GOLDEN_APPLE, Items.LEATHER};
+            case VANILLA -> new Item[]{Items.DIAMOND, Items.BLAZE_ROD, Items.ENDER_PEARL, Items.IRON_BLOCK, Items.GOLDEN_APPLE, Items.EMERALD};
             case COSMIC -> new Item[]{Items.END_STONE, Items.CHORUS_FRUIT, Items.AMETHYST_SHARD, Items.ENDER_PEARL, Items.GLOW_INK_SAC, Items.OBSIDIAN};
          };
       return new ItemStack(pool[r.nextInt(pool.length)], 1 + r.nextInt(4));

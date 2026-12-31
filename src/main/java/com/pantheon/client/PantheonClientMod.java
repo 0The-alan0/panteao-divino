@@ -37,7 +37,7 @@ public class PantheonClientMod implements ClientModInitializer {
    public static boolean cosmosUnlocked() {
       int n = 0;
       for (GodType g : GodType.values()) {
-         if (!g.isCosmic() && levelOf(g) >= 10) {
+         if (!g.isCosmic() && !g.isVanilla() && levelOf(g) >= 10) {
             n++;
          }
       }
@@ -50,10 +50,16 @@ public class PantheonClientMod implements ClientModInitializer {
       return i < parts.length && parts[i].equals("1");
    }
 
+   public static boolean vanillaUnlocked() {
+      String[] parts = levels.split("\\|")[0].split(",");
+      int i = GodType.values().length + 1;
+      return i < parts.length && parts[i].equals("1");
+   }
+
    public static int levelTenCount() {
       int n = 0;
       for (GodType g : GodType.values()) {
-         if (!g.isCosmic() && levelOf(g) >= 10) {
+         if (!g.isCosmic() && !g.isVanilla() && levelOf(g) >= 10) {
             n++;
          }
       }

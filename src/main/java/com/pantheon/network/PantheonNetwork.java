@@ -50,6 +50,10 @@ public class PantheonNetwork {
                            return;
                         }
 
+                        if (!player.isCreative() && god.isVanilla() && !beatGame(player)) {
+                           return;
+                        }
+
                         KingdomManager.dismissServants(player);
                         Inventory inv = player.getInventory();
 
@@ -154,7 +158,7 @@ public class PantheonNetwork {
 
    public static void openGodScreen(ServerPlayer player) {
       PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
-      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("gods", pd.god.id, pd.kingdomsConquered, levels(pd)));
+      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("gods", pd.god.id, pd.kingdomsConquered, levels(player, pd)));
    }
 
    public static void openCommandScreen(ServerPlayer player) {
@@ -162,12 +166,12 @@ public class PantheonNetwork {
          return;
       }
       PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
-      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("commands", pd.god.id, pd.kingdomsConquered, levels(pd) + "|" + vassals(player)));
+      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("commands", pd.god.id, pd.kingdomsConquered, levels(player, pd) + "|" + vassals(player)));
    }
 
    public static void openGrimoire(ServerPlayer player) {
       PantheonSavedData.PlayerData pd = PantheonSavedData.get(player.server).getOrCreate(player.getUUID());
-      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("grimoire", pd.god.id, pd.kingdomsConquered, levels(pd)));
+      ServerPlayNetworking.send(player, new PantheonNetwork.OpenScreenPayload("grimoire", pd.god.id, pd.kingdomsConquered, levels(player, pd)));
    }
 
    private static String vassals(ServerPlayer player) {
@@ -212,12 +216,19 @@ public class PantheonNetwork {
       data.setDirty();
    }
 
-   private static String levels(PantheonSavedData.PlayerData pd) {
+   // zerou o jogo = matou o Ender Dragon
+   private static boolean beatGame(ServerPlayer player) {
+      var adv = player.server.getAdvancements().get(net.minecraft.resources.ResourceLocation.withDefaultNamespace("end/kill_dragon"));
+      return adv != null && player.getAdvancements().getOrStartProgress(adv).isDone();
+   }
+
+   private static String levels(ServerPlayer player, PantheonSavedData.PlayerData pd) {
       StringBuilder out = new StringBuilder();
       for (GodType g : GodType.values()) {
          out.append(pd.level(g)).append(',');
       }
       out.append(pd.samsara ? 1 : 0);
+      out.append(',').append(beatGame(player) ? 1 : 0);
       return out.toString();
    }
 

@@ -41,6 +41,22 @@ public class GodWeaponItem extends SwordItem {
       if (!attacker.level().isClientSide && attacker.level() instanceof ServerLevel sw) {
          sw.sendParticles(this.god.domain.domainParticle(), target.getX(), target.getY(0.5), target.getZ(), 8, 0.3, 0.4, 0.3, 0.04);
          switch (this.god) {
+            case GOLEM:
+               this.push(attacker, target, 1.5);
+               break;
+            case BLAZE:
+               target.igniteForSeconds(6.0F);
+               break;
+            case ENDERMAN:
+               target.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30, 1));
+               break;
+            case STEVE:
+               target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
+               break;
+            case ALEX:
+               this.push(attacker, target, 1.0);
+               attacker.heal(2.0F);
+               break;
             case SAMSARA:
                if (this == ModItems.SAMSARA_LIFE_WEAPON) {
                   attacker.heal(6.0F);

@@ -51,6 +51,11 @@ public class ModItems {
    public static final Item GALACTON_WEAPON = registerGodWeapon(GodType.GALACTON, "galacton_weapon", 15, -2.4F, "Devora a vida dos inimigos");
    public static final Item SAMSARA_WEAPON = registerGodWeapon(GodType.SAMSARA, "samsara_weapon", 15, -2.4F, "Foice: Wither e dreno de vida");
    public static final Item SAMSARA_LIFE_WEAPON = registerGodWeapon(GodType.SAMSARA, "samsara_life_weapon", 13, -2.0F, "Cajado: cura você ao acertar");
+   public static final Item GOLEM_WEAPON = registerGodWeapon(GodType.GOLEM, "golem_weapon", 13, -2.6F, "Arremessa o alvo");
+   public static final Item BLAZE_WEAPON = registerGodWeapon(GodType.BLAZE, "blaze_weapon", 11, -2.2F, "Incendeia o alvo");
+   public static final Item ENDERMAN_WEAPON = registerGodWeapon(GodType.ENDERMAN, "enderman_weapon", 11, -2.0F, "Faz o alvo flutuar");
+   public static final Item STEVE_WEAPON = registerGodWeapon(GodType.STEVE, "steve_weapon", 13, -2.4F, "Terra: deixa lento");
+   public static final Item ALEX_WEAPON = registerGodWeapon(GodType.ALEX, "alex_weapon", 11, -2.2F, "Água: empurra e cura");
    public static Item[] LIFE_ARMOR;
    private static final Map<GodType, Item> WEAPONS = new EnumMap<>(GodType.class);
    private static final Map<GodType, Item[]> ARMOR_SETS = new EnumMap<>(GodType.class);
@@ -219,6 +224,11 @@ public class ModItems {
    }
 
    static {
+      WEAPONS.put(GodType.GOLEM, GOLEM_WEAPON);
+      WEAPONS.put(GodType.BLAZE, BLAZE_WEAPON);
+      WEAPONS.put(GodType.ENDERMAN, ENDERMAN_WEAPON);
+      WEAPONS.put(GodType.STEVE, STEVE_WEAPON);
+      WEAPONS.put(GodType.ALEX, ALEX_WEAPON);
       WEAPONS.put(GodType.ANUBIS, ANUBIS_WEAPON);
       WEAPONS.put(GodType.SETH, SETH_WEAPON);
       WEAPONS.put(GodType.KHONSHU, KHONSHU_WEAPON);

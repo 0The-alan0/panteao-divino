@@ -178,7 +178,7 @@ public class PantheonSavedData extends SavedData {
       public boolean cosmosUnlocked() {
          int n = 0;
          for (GodType g : GodType.values()) {
-            if (!g.isCosmic() && this.level(g) >= 10) {
+            if (!g.isCosmic() && !g.isVanilla() && this.level(g) >= 10) {
                n++;
             }
          }

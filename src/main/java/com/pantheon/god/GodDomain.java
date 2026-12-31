@@ -126,6 +126,11 @@ public enum GodDomain {
       "cosmic", "Cosmos", -4149249, -15728604,
       Blocks.BLACK_CONCRETE, Blocks.CRYING_OBSIDIAN, Blocks.AMETHYST_BLOCK, Blocks.SEA_LANTERN, Blocks.SOUL_LANTERN, Blocks.PURPUR_STAIRS, Blocks.PURPUR_SLAB, Blocks.PURPLE_CARPET, Blocks.PURPUR_PILLAR,
       Items.NETHERITE_SWORD, Items.AMETHYST_SHARD
+   ),
+   VANILLA(
+      "vanilla", "Vanilla", -10042267, -15389680,
+      Blocks.STONE_BRICKS, Blocks.DIRT, Blocks.OAK_PLANKS, Blocks.MOSSY_STONE_BRICKS, Blocks.LANTERN, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.GREEN_CARPET, Blocks.OAK_LOG,
+      Items.IRON_SWORD, Items.OAK_LOG
    );
 
    public final String id;
@@ -197,6 +202,7 @@ public enum GodDomain {
          case ASGARD -> ParticleTypes.HAPPY_VILLAGER;
          case COSMIC -> ParticleTypes.END_ROD;
          case WINTER -> ParticleTypes.SNOWFLAKE;
+         case VANILLA -> ParticleTypes.HAPPY_VILLAGER;
       };
    }
 

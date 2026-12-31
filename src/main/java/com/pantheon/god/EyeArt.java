@@ -11,6 +11,12 @@ public final class EyeArt {
    };
 
    public static String of(GodType god, String art) {
+      if (god == GodType.STEVE) {
+         return "..00";
+      }
+      if (god == GodType.ALEX) {
+         return "..22";
+      }
       return valid(art) ? art : PRESETS[god == GodType.GALACTON ? 1 : 0];
    }
 

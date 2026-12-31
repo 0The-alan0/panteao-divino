@@ -68,6 +68,8 @@ public final class Realms {
          case SKADI -> Blocks.SNOW_BLOCK;
          case QUIONE -> Blocks.PACKED_ICE;
          case BOREAS -> Blocks.WHITE_CONCRETE_POWDER;
+         case BLAZE -> Blocks.NETHERRACK;
+         case ENDERMAN -> Blocks.END_STONE;
          default -> Blocks.GRASS_BLOCK;
       };
    }
@@ -129,9 +131,11 @@ public final class Realms {
                   column(w, x, z, 4, Blocks.BIRCH_LOG, Blocks.SEA_LANTERN);
                }
             }
+            case BLAZE -> column(w, x, z, 3 + rnd.nextInt(6), Blocks.NETHER_BRICKS, Blocks.GLOWSTONE);
+            case ENDERMAN -> column(w, x, z, 4 + rnd.nextInt(8), Blocks.OBSIDIAN, Blocks.END_ROD);
             case RA -> column(w, x, z, 5 + rnd.nextInt(6), Blocks.CUT_SANDSTONE, Blocks.GLOWSTONE);
-            case APOLO, THOR, ODIN, LOKI -> {
-               column(w, x, z, 4, g == GodType.APOLO ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG, Blocks.SHROOMLIGHT);
+            case APOLO, THOR, ODIN, LOKI, GOLEM, STEVE, ALEX -> {
+               column(w, x, z, 4, g == GodType.APOLO || g.isVanilla() ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG, Blocks.SHROOMLIGHT);
                for (int dx = -2; dx <= 2; dx++) {
                   for (int dz = -2; dz <= 2; dz++) {
                      if (Math.abs(dx) + Math.abs(dz) < 4 && (dx != 0 || dz != 0)) {

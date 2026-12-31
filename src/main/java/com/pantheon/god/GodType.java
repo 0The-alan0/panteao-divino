@@ -179,6 +179,26 @@ public enum GodType {
    SAMSARA(
       "samsara", "Samsara", GodDomain.COSMIC, "O Ciclo da Vida e da Morte",
       "Ceifa das Almas / Florescer", "Alma do Ciclo", "Voo, força e renascimento", 120
+   ),
+   GOLEM(
+      "golem", "Rei Golem", GodDomain.VANILLA, "Rei do Overworld",
+      "Soco de Ferro (arremessa os inimigos)", "Golem Guardião", "Muita vida e força", 40
+   ),
+   BLAZE(
+      "blaze", "Rei Blaze", GodDomain.VANILLA, "Rei do Nether",
+      "Chuva de Fogo", "Blaze Servo", "Voo e imunidade ao fogo", 35
+   ),
+   ENDERMAN(
+      "enderman", "Deus Enderman", GodDomain.VANILLA, "Deus do The End",
+      "Teleporte do Fim", "Enderman Servo", "Velocidade e visão noturna", 15
+   ),
+   STEVE(
+      "steve", "Steve", GodDomain.VANILLA, "Deus da Terra",
+      "Terremoto", "Minerador", "Força, resistência e pressa", 45
+   ),
+   ALEX(
+      "alex", "Alex", GodDomain.VANILLA, "Deusa da Água",
+      "Onda Gigante (empurra e cura)", "Exploradora", "Respira e nada na água", 40
    );
 
    public final String id;
@@ -203,6 +223,10 @@ public enum GodType {
 
    public boolean isCosmic() {
       return this == ETERNITY || this == GALACTON || this == SAMSARA;
+   }
+
+   public boolean isVanilla() {
+      return this.domain == GodDomain.VANILLA;
    }
 
    public net.minecraft.network.chat.MutableComponent title1() {
